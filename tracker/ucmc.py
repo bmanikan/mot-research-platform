@@ -90,8 +90,16 @@ class UCMCTrack(object):
                 det_idx = detidx_high[i]
                 for j in range(num_trk):
                     trk_idx = trackidx[j]
-                    cost_matrix[i,j] = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
-                
+                    base_cost = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
+                    # Height consistency penalty
+                    h_trk = self.trackers[trk_idx].h
+                    h_det = dets[det_idx].bb_height
+                    if h_trk > 0:
+                        h_ratio = abs(h_det - h_trk) / h_trk
+                        cost_matrix[i,j] = base_cost + 4.0 * h_ratio * h_ratio
+                    else:
+                        cost_matrix[i,j] = base_cost
+
             matched_indices,unmatched_a,unmatched_b = linear_assignment(cost_matrix, self.a1)
             
             for i in unmatched_a:
@@ -122,8 +130,15 @@ class UCMCTrack(object):
                 det_idx = detidx_low[i]
                 for j in range(num_trk):
                     trk_idx = trackidx_remain[j]
-                    cost_matrix[i,j] = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
-                
+                    base_cost = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
+                    h_trk = self.trackers[trk_idx].h
+                    h_det = dets[det_idx].bb_height
+                    if h_trk > 0:
+                        h_ratio = abs(h_det - h_trk) / h_trk
+                        cost_matrix[i,j] = base_cost + 4.0 * h_ratio * h_ratio
+                    else:
+                        cost_matrix[i,j] = base_cost
+
             matched_indices,unmatched_a,unmatched_b = linear_assignment(cost_matrix,self.a2)
             
 
