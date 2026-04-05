@@ -74,8 +74,14 @@ def run_ucmc(args, det_path = "det_results/mot17/yolox_x_ablation",
         det_file = os.path.join(det_path, f"{seq_name}.txt")
         cam_para = os.path.join(cam_path, f"{seq_name}.txt")
         result_file = os.path.join(orig_save_path,f"{seq_name}.txt")
+    elif dataset == "DanceTrack":
+        det_file = os.path.join(det_path, f"{seq_name}.txt")
+        cam_para = os.path.join(cam_path, f"{seq_name}.txt")
+        result_file = os.path.join(orig_save_path,f"{seq_name}.txt")
 
     gmc_file = os.path.join(gmc_path, f"GMC-{seq_name}.txt")
+    if not os.path.exists(gmc_file):
+        gmc_file = None
 
     print(det_file)
     print(cam_para)
