@@ -219,8 +219,9 @@ class UCMCTrack(object):
 
             detidx = self.trackers[i].detidx
             if detidx >= 0 and detidx < len(dets):
-                self.trackers[i].h = dets[detidx].bb_height
-                self.trackers[i].w = dets[detidx].bb_width
+                alpha = 0.3
+                self.trackers[i].h = alpha * dets[detidx].bb_height + (1 - alpha) * self.trackers[i].h
+                self.trackers[i].w = alpha * dets[detidx].bb_width + (1 - alpha) * self.trackers[i].w
 
             if self.trackers[i].status == TrackStatus.Confirmed:
                 self.confirmed_idx.append(i)
