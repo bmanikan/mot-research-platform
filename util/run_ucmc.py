@@ -28,6 +28,7 @@ def make_args():
     parser.add_argument('--wy', type=float, default=0.1, help='wy')
     parser.add_argument('--vmax', type=float, default=0.5, help='vmax')
     parser.add_argument('--a', type=float, default=10.0, help='assignment threshold')
+    parser.add_argument('--a2', type=float, default=None, help='second stage assignment threshold (default: same as --a)')
     parser.add_argument('--cdt', type=float, default=30.0, help='coasted deletion time')
     parser.add_argument('--high_score', type=float, default=0.6, help='high score threshold')
     parser.add_argument('--conf_thresh', type=float, default=0.5, help='detection confidence threshold')
@@ -91,7 +92,7 @@ def run_ucmc(args, det_path = "det_results/mot17/yolox_x_ablation",
     print(f"seq_length = {detector.seq_length}")
 
     a1 = args.a
-    a2 = args.a
+    a2 = args.a2 if args.a2 is not None else args.a
     high_score = args.high_score
     conf_thresh = args.conf_thresh
     fps = args.fps
