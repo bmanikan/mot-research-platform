@@ -96,7 +96,7 @@ class UCMCTrack(object):
                     h_det = dets[det_idx].bb_height
                     if h_trk > 0:
                         h_ratio = abs(h_det - h_trk) / h_trk
-                        cost_matrix[i,j] = base_cost + 8.0 * h_ratio * h_ratio
+                        cost_matrix[i,j] = base_cost + 16.0 * h_ratio * h_ratio
                     else:
                         cost_matrix[i,j] = base_cost
 
@@ -135,7 +135,7 @@ class UCMCTrack(object):
                     h_det = dets[det_idx].bb_height
                     if h_trk > 0:
                         h_ratio = abs(h_det - h_trk) / h_trk
-                        cost_matrix[i,j] = base_cost + 8.0 * h_ratio * h_ratio
+                        cost_matrix[i,j] = base_cost + 16.0 * h_ratio * h_ratio
                     else:
                         cost_matrix[i,j] = base_cost
 
