@@ -27,6 +27,7 @@ class KalmanTracker(object):
         G[3,1] = dt
         Q0 = np.array([[wx, 0], [0, wy]])
         self.kf.Q = np.dot(np.dot(G, Q0), G.T)
+        self.Q_base = self.kf.Q.copy()
 
         self.kf.x[0] = y[0]
         self.kf.x[1] = 0
@@ -46,7 +47,22 @@ class KalmanTracker(object):
 
 
     def update(self, y, R):
-        self.kf.update(y,R)
+        # Compute innovation before update for adaptive Q
+        innov = y - np.dot(self.kf.H, self.kf.x)
+        S = np.dot(self.kf.H, np.dot(self.kf.P, self.kf.H.T)) + R
+        # Normalized innovation squared
+        try:
+            SI = np.linalg.inv(S)
+            nis = float(np.dot(innov.T, np.dot(SI, innov)))
+        except np.linalg.LinAlgError:
+            nis = 0.0
+        # Adapt Q: if innovation is large, increase process noise
+        if nis > 4.0:  # chi-squared threshold for 2 DOF at ~13.5% tail
+            scale = min(nis / 4.0, 5.0)
+            self.kf.Q = self.Q_base * scale
+        else:
+            self.kf.Q = self.Q_base.copy()
+        self.kf.update(y, R)
 
     def predict(self):
         self.kf.predict()
