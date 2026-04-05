@@ -26,7 +26,7 @@ def dti(txt_path, save_path, n_min=25, n_dti=20):
     for seq_txt in seq_txts:
         seq_name = os.path.basename(seq_txt)
         seq_data = np.loadtxt(seq_txt, dtype=np.float64, delimiter=',')
-        seq_data = merge_fragments(seq_data, max_gap=20, max_dist=100, max_h_ratio=0.15)
+        seq_data = merge_fragments(seq_data, max_gap=40, max_dist=150, max_h_ratio=0.15)
         min_id = int(np.min(seq_data[:, 1]))
         max_id = int(np.max(seq_data[:, 1]))
         seq_results = np.zeros((1, 10), dtype=np.float64)
