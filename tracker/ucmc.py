@@ -151,11 +151,26 @@ class UCMCTrack(object):
                     base_cost = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
                     h_trk = self.trackers[trk_idx].h
                     h_det = dets[det_idx].bb_height
+                    h_cost = 0.0
                     if h_trk > 0:
                         h_ratio = abs(h_det - h_trk) / h_trk
-                        cost_matrix[i,j] = base_cost + 32.0 * h_ratio * h_ratio
-                    else:
-                        cost_matrix[i,j] = base_cost
+                        h_cost = 32.0 * h_ratio * h_ratio
+                    iou_penalty = 0.0
+                    if hasattr(self.trackers[trk_idx], 'last_bb') and self.trackers[trk_idx].last_bb is not None:
+                        lb = self.trackers[trk_idx].last_bb
+                        db = [dets[det_idx].bb_left, dets[det_idx].bb_top, dets[det_idx].bb_width, dets[det_idx].bb_height]
+                        x1 = max(lb[0], db[0])
+                        y1 = max(lb[1], db[1])
+                        x2 = min(lb[0]+lb[2], db[0]+db[2])
+                        y2 = min(lb[1]+lb[3], db[1]+db[3])
+                        inter = max(0, x2-x1) * max(0, y2-y1)
+                        area1 = lb[2]*lb[3]
+                        area2 = db[2]*db[3]
+                        union = area1 + area2 - inter
+                        iou = inter / max(union, 1e-6)
+                        if iou < 0.01:
+                            iou_penalty = 10.0
+                    cost_matrix[i,j] = base_cost + h_cost + iou_penalty
 
             matched_indices,unmatched_a,unmatched_b = linear_assignment(cost_matrix,self.a2)
             
