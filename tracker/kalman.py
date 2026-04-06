@@ -58,7 +58,7 @@ class KalmanTracker(object):
             nis = 0.0
         # Adapt Q: if innovation is large, increase process noise
         if nis > 4.0:  # chi-squared threshold for 2 DOF at ~13.5% tail
-            scale = min(nis / 4.0, 5.0)
+            scale = min(nis / 4.0, 8.0)
             self.kf.Q = self.Q_base * scale
         else:
             self.kf.Q = self.Q_base.copy()
