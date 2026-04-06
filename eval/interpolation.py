@@ -109,40 +109,45 @@ def merge_fragments(seq_data, max_gap=20, max_dist=100, max_h_ratio=0.15):
             'avg_h': avg_h, 'n_frames': tracklet.shape[0]
         }
 
-    # Find mergeable pairs: track A ends before track B starts, within gap
-    merges = {}  # new_id -> old_id mapping
-    used = set()
+    # Build cost matrix for global optimal merge using Hungarian algorithm
+    from scipy.optimize import linear_sum_assignment
     track_ids = sorted(tracks.keys(), key=lambda t: tracks[t]['last_frame'])
 
-    for i, tid_a in enumerate(track_ids):
-        if tid_a in used:
-            continue
+    # Identify potential end-tracks (sources) and start-tracks (targets)
+    # For each pair, compute merge cost
+    n = len(track_ids)
+    BIG = 1e6
+    cost = np.full((n, n), BIG)
+    for i in range(n):
+        tid_a = track_ids[i]
         ta = tracks[tid_a]
-        best_match = None
-        best_dist = float('inf')
-        for tid_b in track_ids:
-            if tid_b == tid_a or tid_b in used:
+        for j in range(n):
+            tid_b = track_ids[j]
+            if tid_b == tid_a:
                 continue
             tb = tracks[tid_b]
             gap = tb['first_frame'] - ta['last_frame']
             if gap < 1 or gap > max_gap:
                 continue
-            # Height consistency
             h_ratio = abs(ta['avg_h'] - tb['avg_h']) / max(ta['avg_h'], 1)
             if h_ratio > max_h_ratio:
                 continue
-            # Spatial proximity: center distance between last bbox of A and first bbox of B
             cx_a = ta['last_bbox'][0] + ta['last_bbox'][2] / 2
             cy_a = ta['last_bbox'][1] + ta['last_bbox'][3] / 2
             cx_b = tb['first_bbox'][0] + tb['first_bbox'][2] / 2
             cy_b = tb['first_bbox'][1] + tb['first_bbox'][3] / 2
             dist = np.sqrt((cx_a - cx_b)**2 + (cy_a - cy_b)**2)
-            if dist < max_dist and dist < best_dist:
-                best_dist = dist
-                best_match = tid_b
-        if best_match is not None:
-            merges[best_match] = tid_a
-            used.add(best_match)
+            if dist < max_dist:
+                cost[i, j] = dist + h_ratio * 100 + gap * 0.5
+
+    # Run Hungarian
+    row_ind, col_ind = linear_sum_assignment(cost)
+    merges = {}
+    for r, c in zip(row_ind, col_ind):
+        if cost[r, c] < BIG:
+            tid_a = track_ids[r]
+            tid_b = track_ids[c]
+            merges[tid_b] = tid_a
 
     # Apply merges
     if merges:
