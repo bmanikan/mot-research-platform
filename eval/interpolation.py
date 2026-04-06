@@ -93,7 +93,7 @@ def merge_fragments(seq_data, max_gap=20, max_dist=100, max_h_ratio=0.15):
     for track_id in range(min_id, max_id + 1):
         mask = seq_data[:, 1] == track_id
         tracklet = seq_data[mask]
-        if tracklet.shape[0] < 2:
+        if tracklet.shape[0] < 5:
             continue
         frames = tracklet[:, 0]
         first_frame = int(np.min(frames))
