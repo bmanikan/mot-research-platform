@@ -94,11 +94,29 @@ class UCMCTrack(object):
                     # Height consistency penalty
                     h_trk = self.trackers[trk_idx].h
                     h_det = dets[det_idx].bb_height
+                    h_cost = 0.0
                     if h_trk > 0:
                         h_ratio = abs(h_det - h_trk) / h_trk
-                        cost_matrix[i,j] = base_cost + 32.0 * h_ratio * h_ratio
-                    else:
-                        cost_matrix[i,j] = base_cost
+                        h_cost = 32.0 * h_ratio * h_ratio
+                    # IoU-based gating: if bboxes don't overlap at all, add large penalty
+                    iou_penalty = 0.0
+                    trk_detidx = self.trackers[trk_idx].detidx
+                    if hasattr(self.trackers[trk_idx], 'last_bb') and self.trackers[trk_idx].last_bb is not None:
+                        lb = self.trackers[trk_idx].last_bb
+                        db = [dets[det_idx].bb_left, dets[det_idx].bb_top, dets[det_idx].bb_width, dets[det_idx].bb_height]
+                        # Compute IoU between last bbox and detection bbox
+                        x1 = max(lb[0], db[0])
+                        y1 = max(lb[1], db[1])
+                        x2 = min(lb[0]+lb[2], db[0]+db[2])
+                        y2 = min(lb[1]+lb[3], db[1]+db[3])
+                        inter = max(0, x2-x1) * max(0, y2-y1)
+                        area1 = lb[2]*lb[3]
+                        area2 = db[2]*db[3]
+                        union = area1 + area2 - inter
+                        iou = inter / max(union, 1e-6)
+                        if iou < 0.01:
+                            iou_penalty = 10.0
+                    cost_matrix[i,j] = base_cost + h_cost + iou_penalty
 
             matched_indices,unmatched_a,unmatched_b = linear_assignment(cost_matrix, self.a1)
             
@@ -201,6 +219,7 @@ class UCMCTrack(object):
             self.trackers.append(KalmanTracker(dets[i].y,dets[i].R,self.wx,self.wy,self.vmax, dets[i].bb_width,dets[i].bb_height,self.dt))
             self.trackers[-1].status = TrackStatus.Tentative
             self.trackers[-1].detidx = i
+            self.trackers[-1].last_bb = [dets[i].bb_left, dets[i].bb_top, dets[i].bb_width, dets[i].bb_height]
         self.detidx_remain = []
 
     def delete_old_trackers(self):
@@ -222,6 +241,7 @@ class UCMCTrack(object):
                 alpha = 0.3
                 self.trackers[i].h = alpha * dets[detidx].bb_height + (1 - alpha) * self.trackers[i].h
                 self.trackers[i].w = alpha * dets[detidx].bb_width + (1 - alpha) * self.trackers[i].w
+                self.trackers[i].last_bb = [dets[detidx].bb_left, dets[detidx].bb_top, dets[detidx].bb_width, dets[detidx].bb_height]
 
             if self.trackers[i].status == TrackStatus.Confirmed:
                 self.confirmed_idx.append(i)
