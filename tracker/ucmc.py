@@ -200,7 +200,14 @@ class UCMCTrack(object):
             det_idx = self.detidx_remain[i]
             for j in range(num_trk):
                 trk_idx = self.tentative_idx[j]
-                cost_matrix[i,j] = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
+                base_cost = self.trackers[trk_idx].distance(dets[det_idx].y, dets[det_idx].R)
+                h_trk = self.trackers[trk_idx].h
+                h_det = dets[det_idx].bb_height
+                h_cost = 0.0
+                if h_trk > 0:
+                    h_ratio = abs(h_det - h_trk) / h_trk
+                    h_cost = 32.0 * h_ratio * h_ratio
+                cost_matrix[i,j] = base_cost + h_cost
             
         matched_indices,unmatched_a,unmatched_b = linear_assignment(cost_matrix,self.a1)
 
