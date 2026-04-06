@@ -26,7 +26,9 @@ def dti(txt_path, save_path, n_min=25, n_dti=20):
     for seq_txt in seq_txts:
         seq_name = os.path.basename(seq_txt)
         seq_data = np.loadtxt(seq_txt, dtype=np.float64, delimiter=',')
-        seq_data = merge_fragments(seq_data, max_gap=100, max_dist=250, max_h_ratio=0.15)
+        # Iterative merge: run merge_fragments multiple times to handle chains
+        for _ in range(3):
+            seq_data = merge_fragments(seq_data, max_gap=100, max_dist=250, max_h_ratio=0.15)
         from tracker.global_opt import optimize_global_assignment
         seq_data = optimize_global_assignment(seq_data, max_gap=150, max_dist=400, max_h_ratio=0.2)
         min_id = int(np.min(seq_data[:, 1]))
