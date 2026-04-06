@@ -164,12 +164,18 @@ class UCMCTrack(object):
                     if hasattr(self.trackers[trk_idx], 'last_bb') and self.trackers[trk_idx].last_bb is not None:
                         lb = self.trackers[trk_idx].last_bb
                         db = [dets[det_idx].bb_left, dets[det_idx].bb_top, dets[det_idx].bb_width, dets[det_idx].bb_height]
-                        x1 = max(lb[0], db[0])
-                        y1 = max(lb[1], db[1])
-                        x2 = min(lb[0]+lb[2], db[0]+db[2])
-                        y2 = min(lb[1]+lb[3], db[1]+db[3])
+                        # Small C-BIoU buffer for low-conf stage
+                        buf2 = min(self.trackers[trk_idx].death_count * 0.03, 0.3)
+                        lb2_x = lb[0] - lb[2]*buf2/2
+                        lb2_y = lb[1] - lb[3]*buf2/2
+                        lb2_w = lb[2]*(1+buf2)
+                        lb2_h = lb[3]*(1+buf2)
+                        x1 = max(lb2_x, db[0])
+                        y1 = max(lb2_y, db[1])
+                        x2 = min(lb2_x+lb2_w, db[0]+db[2])
+                        y2 = min(lb2_y+lb2_h, db[1]+db[3])
                         inter = max(0, x2-x1) * max(0, y2-y1)
-                        area1 = lb[2]*lb[3]
+                        area1 = lb2_w*lb2_h
                         area2 = db[2]*db[3]
                         union = area1 + area2 - inter
                         iou = inter / max(union, 1e-6)
