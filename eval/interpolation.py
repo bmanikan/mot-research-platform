@@ -85,6 +85,20 @@ def dti(txt_path, save_path, n_min=25, n_dti=20):
         save_seq_txt = os.path.join(save_path, seq_name)
         seq_results = seq_results[1:]
         seq_results = seq_results[seq_results[:, 0].argsort()]
+        # GSI: Gaussian smoothing (sigma=0.5) on all bbox coordinates
+        from scipy.ndimage import gaussian_filter1d
+        track_ids_gsi = np.unique(seq_results[:, 1]).astype(int)
+        for tid in track_ids_gsi:
+            mask = seq_results[:, 1] == tid
+            tracklet = seq_results[mask]
+            if tracklet.shape[0] < 5:
+                continue
+            sorted_idx = np.argsort(tracklet[:, 0])
+            indices = np.where(mask)[0][sorted_idx]
+            for col in [2, 3, 4, 5]:
+                vals = seq_results[indices, col].copy()
+                smoothed = gaussian_filter1d(vals, sigma=0.5)
+                seq_results[indices, col] = smoothed
         write_results_score(save_seq_txt, seq_results)
 
         # save_dti_txt = os.path.join(save_path, "dti.txt")
