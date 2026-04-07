@@ -39,49 +39,8 @@ def dti(txt_path, save_path, n_min=25, n_dti=20):
             mask = seq_data[:, 1] == tid
             if np.sum(mask) < 25:
                 seq_data = seq_data[~mask]
-        min_id = int(np.min(seq_data[:, 1]))
-        max_id = int(np.max(seq_data[:, 1]))
-        seq_results = np.zeros((1, 10), dtype=np.float64)
-        dti_results = np.zeros((1, 10), dtype=np.float64)
-        for track_id in range(min_id, max_id + 1):
-            index = (seq_data[:, 1] == track_id)
-            tracklet = seq_data[index]
-            tracklet_dti = tracklet
-            if tracklet.shape[0] == 0:
-                continue
-            n_frame = tracklet.shape[0]
-            n_conf = np.sum(tracklet[:, 6] > 0.5)
-            if n_frame > n_min:
-                frames = tracklet[:, 0]
-                frames_dti = {}
-                for i in range(0, n_frame):
-                    right_frame = frames[i]
-                    if i > 0:
-                        left_frame = frames[i - 1]
-                    else:
-                        left_frame = frames[i]
-                    # disconnected track interpolation
-                    if 1 < right_frame - left_frame < n_dti:
-                        num_bi = int(right_frame - left_frame - 1)
-                        right_bbox = tracklet[i, 2:6]
-                        left_bbox = tracklet[i - 1, 2:6]
-                        for j in range(1, num_bi + 1):
-                            curr_frame = j + left_frame
-                            curr_bbox = (curr_frame - left_frame) * (right_bbox - left_bbox) / \
-                                        (right_frame - left_frame) + left_bbox
-                            frames_dti[curr_frame] = curr_bbox
-                num_dti = len(frames_dti.keys())
-                if num_dti > 0:
-                    data_dti = np.zeros((num_dti, 10), dtype=np.float64)
-                    for n in range(num_dti):
-                        data_dti[n, 0] = list(frames_dti.keys())[n]
-                        data_dti[n, 1] = track_id
-                        data_dti[n, 2:6] = frames_dti[list(frames_dti.keys())[n]]
-                        data_dti[n, 6:] = [1, -1, -1, -1]
-                    tracklet_dti = np.vstack((tracklet, data_dti))
-            if n_frame > n_min and num_dti > 0:
-                dti_results = np.vstack((dti_results, data_dti))        
-            seq_results = np.vstack((seq_results, tracklet_dti))
+        # No DTI gap-filling — interpolated frames hurt LocA more than they help
+        seq_results = seq_data.copy()
         save_seq_txt = os.path.join(save_path, seq_name)
         seq_results = seq_results[1:]
         seq_results = seq_results[seq_results[:, 0].argsort()]
