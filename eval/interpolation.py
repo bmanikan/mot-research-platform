@@ -30,7 +30,7 @@ def dti(txt_path, save_path, n_min=25, n_dti=20):
         for _ in range(3):
             seq_data = merge_fragments(seq_data, max_gap=100, max_dist=250, max_h_ratio=0.18)
         from tracker.global_opt import optimize_global_assignment
-        seq_data = optimize_global_assignment(seq_data, max_gap=150, max_dist=400, max_h_ratio=0.2)
+        seq_data = optimize_global_assignment(seq_data, max_gap=150, max_dist=400, max_h_ratio=0.18)
         # Second round of merge after global opt finds new merge opportunities
         seq_data = merge_fragments(seq_data, max_gap=100, max_dist=250, max_h_ratio=0.15)
         # Remove short tracks (< 10 frames) — likely fragments or false positives
