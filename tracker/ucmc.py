@@ -6,6 +6,13 @@ from lap import lapjv
 
 
 from .kalman import KalmanTracker,TrackStatus
+import os as _os
+_USE_MEKF = _os.path.exists(_os.path.join(_os.path.dirname(__file__), 'mekf_weights.pth'))
+if _USE_MEKF:
+    try:
+        from .mekf_tracker import MeKFTracker, create_mekf_tracker
+    except Exception:
+        _USE_MEKF = False
 
 
 def linear_assignment(cost_matrix, thresh):
@@ -72,6 +79,13 @@ class UCMCTrack(object):
                 x,y = self.detector.cmc(track.kf.x[0,0],track.kf.x[2,0],track.w,track.h,frame_id)
                 track.kf.x[0,0] = x
                 track.kf.x[2,0] = y
+            # Also predict MeKF if attached
+            mekf = getattr(track, '_mekf', None)
+            if mekf is not None:
+                try:
+                    mekf.predict()
+                except Exception:
+                    pass
         
         trackidx_remain = []
         self.detidx_remain = []
@@ -103,8 +117,14 @@ class UCMCTrack(object):
                     trk_detidx = self.trackers[trk_idx].detidx
                     if hasattr(self.trackers[trk_idx], 'last_bb') and self.trackers[trk_idx].last_bb is not None:
                         lb = self.trackers[trk_idx].last_bb
+                        # Use MeKF predicted bbox for coasted tracks if available
+                        mekf = getattr(self.trackers[trk_idx], '_mekf', None)
+                        if mekf is not None and self.trackers[trk_idx].death_count >= 1:
+                            pred_tlwh = mekf.get_predicted_tlwh()
+                            if pred_tlwh is not None:
+                                lb = pred_tlwh.tolist()
                         db = [dets[det_idx].bb_left, dets[det_idx].bb_top, dets[det_idx].bb_width, dets[det_idx].bb_height]
-                        # C-BIoU: expand last bbox by buffer proportional to death_count
+                        # C-BIoU: expand bbox by buffer proportional to death_count
                         buf = min(self.trackers[trk_idx].death_count * 0.05, 0.5)
                         lb_x = lb[0] - lb[2] * buf / 2
                         lb_y = lb[1] - lb[3] * buf / 2
@@ -134,6 +154,15 @@ class UCMCTrack(object):
                 det_idx = detidx_high[i]
                 trk_idx = trackidx[j]
                 self.trackers[trk_idx].update(dets[det_idx].y, dets[det_idx].R)
+                # Update attached MeKF with image bbox
+                mekf = getattr(self.trackers[trk_idx], '_mekf', None)
+                if mekf is not None:
+                    try:
+                        mekf.update(dets[det_idx].y, dets[det_idx].R,
+                            bb_left=dets[det_idx].bb_left, bb_top=dets[det_idx].bb_top,
+                            bb_width=dets[det_idx].bb_width, bb_height=dets[det_idx].bb_height)
+                    except Exception:
+                        pass
                 self.trackers[trk_idx].death_count = 0
                 self.trackers[trk_idx].detidx = det_idx
                 self.trackers[trk_idx].status = TrackStatus.Confirmed
@@ -248,8 +277,19 @@ class UCMCTrack(object):
             
     
     def initial_tentative(self,dets):
-        for i in self.detidx_remain: 
-            self.trackers.append(KalmanTracker(dets[i].y,dets[i].R,self.wx,self.wy,self.vmax, dets[i].bb_width,dets[i].bb_height,self.dt))
+        for i in self.detidx_remain:
+            trk = KalmanTracker(dets[i].y, dets[i].R, self.wx, self.wy, self.vmax,
+                                dets[i].bb_width, dets[i].bb_height, self.dt)
+            # Attach MeKF as auxiliary predictor for better bbox prediction
+            if _USE_MEKF:
+                try:
+                    mekf_trk = create_mekf_tracker(dets[i].y, dets[i].R, self.wx, self.wy, self.vmax,
+                                                    dets[i].bb_width, dets[i].bb_height, self.dt)
+                    mekf_trk.set_image_bbox(dets[i].bb_left, dets[i].bb_top, dets[i].bb_width, dets[i].bb_height)
+                    trk._mekf = mekf_trk
+                except Exception:
+                    trk._mekf = None
+            self.trackers.append(trk)
             self.trackers[-1].status = TrackStatus.Tentative
             self.trackers[-1].detidx = i
             self.trackers[-1].last_bb = [dets[i].bb_left, dets[i].bb_top, dets[i].bb_width, dets[i].bb_height]
