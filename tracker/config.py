@@ -48,6 +48,19 @@ PRESETS = {
         high_score=0.6, conf_thresh=0.3,
         dataset="DanceTrack",
     ),
+    "memosort_dancetrack": TrackerConfig(
+        motion_model="mekf_pure",
+        cost_function="moiou",
+        association_strategy="memosort",
+        cmc="none",
+        detection_provider="image_space",
+        a1=0.85, a2=0.85,
+        high_score=0.6,
+        conf_thresh=0.1,
+        fps=20.0,
+        max_age=30,
+        dataset="DanceTrack",
+    ),
 }
 
 
@@ -78,12 +91,18 @@ def build_tracker(config: TrackerConfig, detector=None):
         motion_factory = KalmanWithMeKFAuxFactory()
     elif config.motion_model == "kalman":
         motion_factory = KalmanMotionFactory()
+    elif config.motion_model == "mekf_pure":
+        from .memosort_motion import MeKFMotionFactory
+        motion_factory = MeKFMotionFactory()
     else:
         raise ValueError(f"Unknown motion_model: {config.motion_model}")
 
     # 2. Cost function
     if config.cost_function == "mahalanobis_cbiou":
         cost_fn = MahalanobisCBIoU()
+    elif config.cost_function == "moiou":
+        from .memosort_cost import MoIoUCost
+        cost_fn = MoIoUCost()
     else:
         raise ValueError(f"Unknown cost_function: {config.cost_function}")
 
@@ -122,6 +141,21 @@ def build_tracker(config: TrackerConfig, detector=None):
             vmax=config.vmax,
             dt=dt,
             cmc_provider=cmc_provider,
+        )
+    elif config.association_strategy == "memosort":
+        from .memosort_association import MeMoSORTAssociation
+        association = MeMoSORTAssociation(
+            cost_fn=cost_fn,
+            solver=solver,
+            motion_factory=motion_factory,
+            high_score=config.high_score,
+            a1=config.a1,
+            a2=config.a2,
+            wx=config.wx,
+            wy=config.wy,
+            vmax=config.vmax,
+            dt=dt,
+            cmc_provider=None,  # No CMC for MeMoSORT
         )
     else:
         raise ValueError(f"Unknown association_strategy: {config.association_strategy}")
