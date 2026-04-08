@@ -47,6 +47,7 @@ import numpy as np
 from detector.detector import Detector, Detection
 from tracker.ucmc import UCMCTrack
 from tracker.kalman import KalmanTracker, TrackStatus
+from tracker.track import Track
 from eval.interpolation import interpolate
 
 
@@ -383,6 +384,7 @@ def run_forward_backward_fusion(
     # Save and reset KalmanTracker counter so both passes start from 1
     saved_count = KalmanTracker.count
     KalmanTracker.count = 1
+    Track.reset_id_counter(1)
     fwd_result = _run_pass(detector, args, dataset, forward_frames, args.hp)
 
     # ------------------------------------------------------------------
@@ -392,8 +394,10 @@ def run_forward_backward_fusion(
     # Reset counter so backward IDs don't overlap with forward IDs
     bwd_start_id = KalmanTracker.count  # first unused forward ID
     KalmanTracker.count = 10_000_000   # large offset so backward IDs are distinct
+    Track.reset_id_counter(10_000_000)
     bwd_result_raw = _run_pass(detector, args, dataset, backward_frames, args.hp)
     KalmanTracker.count = bwd_start_id  # restore for any subsequent use
+    Track.reset_id_counter(bwd_start_id)
 
     # The backward result uses REVERSED frame IDs as dictionary keys
     # (the tracker received frames in reverse order but they are keyed
