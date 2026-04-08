@@ -53,7 +53,8 @@ class Track:
     def kf(self):
         """Provide access to the underlying KalmanFilter for legacy CMC code."""
         # KalmanMotion and KalmanWithMeKFAux store the KalmanTracker as self.kf
-        return self.motion.kf
+        # MeKFMotion has no .kf — return None
+        return getattr(self.motion, 'kf', None)
 
     @property
     def _mekf(self):
