@@ -151,3 +151,6 @@ kitti_test/
 
 record/
 output/
+weights/
+dataset/
+det_results/
