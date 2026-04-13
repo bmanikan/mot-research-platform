@@ -54,6 +54,26 @@ PRESETS = {
         max_age=30,
         dataset="DanceTrack",
     ),
+    "mot17_default": TrackerConfig(
+        motion_model="kalman",
+        cost_function="mahalanobis_cbiou",
+        a1=10.0, a2=10.0,
+        wx=5.0, wy=5.0,
+        fps=30.0, max_age=30,
+        high_score=0.6, conf_thresh=0.1,
+        cmc="ground_plane",
+        dataset="MOT17",
+    ),
+    "mot20_default": TrackerConfig(
+        motion_model="kalman",
+        cost_function="mahalanobis_cbiou",
+        a1=10.0, a2=10.0,
+        wx=5.0, wy=5.0,
+        fps=25.0, max_age=60,
+        high_score=0.4, conf_thresh=0.1,
+        cmc="none",
+        dataset="MOT20",
+    ),
 }
 
 

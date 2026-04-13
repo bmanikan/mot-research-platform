@@ -1,0 +1,68 @@
+project: "Cross-Domain Tracking Improvement"
+started: 2026-04-13
+research_question: |
+  Can we improve the UCMCTrack modular tracking algorithm jointly on
+  DanceTrack, MOT17, and MOT20 without appearance/ReID features?
+  Current platform is heavily DanceTrack-tuned (HOTA=62.74) but has
+  no MOT17/MOT20 presets or baselines established.
+
+phase: bootstrap
+
+datasets:
+  DanceTrack:
+    split: val
+    seqs_source: dataset/dancetrack/val
+    detections: det_results/dancetrack_yolox_x/
+    fps: 20
+    current_best_hota: 62.74
+    status: baseline_established
+  MOT17:
+    split: train_half2 (02,04,05,09,10,11,13 ablation split)
+    seqs_source: dataset/MOT17/train
+    detections: det_results/mot17/yolox_x_ablation/
+    fps: varies (14, 25, 30)
+    current_best_hota: null
+    status: no_preset_no_baseline
+  MOT20:
+    split: half of train (convention)
+    seqs_source: dataset/MOT20/train
+    detections: det_results/mot20/
+    fps: 25
+    current_best_hota: null
+    status: no_preset_no_baseline
+
+hypotheses:
+  H1:
+    name: MOT17/MOT20 require different kalman noise params (wx, wy)
+    reason: DanceTrack is 20fps dance with small-image tight motion; MOT17/20 have pedestrians at varied scales, higher fps, and a ground plane assumption more consistent with original UCMCTrack
+    prediction: Tuning wx, wy, a1, a2 to per-dataset regime reaches >68 HOTA on MOT17 val, >65 on MOT20 val
+    status: untested
+  H2:
+    name: MeKF auxiliary (trained on DanceTrack) will hurt MOT17/20 — pedestrians have more linear motion
+    reason: MeKF learned to correct for nonlinear dance motion; linear pedestrians don't benefit
+    prediction: Plain kalman motion > kalman+mekf_aux on MOT17/20
+    status: untested
+  H3:
+    name: CMC (ground-plane camera motion compensation) matters more on MOT17 moving-camera sequences than static DanceTrack
+    reason: MOT17 has handheld/moving-camera seqs (MOT17-05, 10, 11, 13); DanceTrack is mostly static
+    prediction: Enabling GroundPlaneCMC improves HOTA by >2 on moving-camera MOT17 seqs
+    status: untested
+  H4:
+    name: A unified parameterization (adaptive to fps and scene density) can match per-dataset tuning
+    reason: Publishable contribution requires a *single* algorithm, not three differently-tuned ones
+    prediction: Adaptive parameterization within 0.5 HOTA of per-dataset-tuned configs on all three
+    status: blocked_on_H1
+
+current_focus: H1 — establish per-dataset baselines
+next_actions:
+  - Add MOT17/MOT20 presets to core/config.py
+  - Handle per-sequence fps in run.py (read seqinfo.ini)
+  - Run baseline with default DanceTrack params on MOT17 ablation split
+  - Run baseline with default DanceTrack params on MOT20 train half
+  - Establish gap between naive baseline and tuned per-dataset baseline
+
+experiment_counter: 0
+best_per_dataset:
+  DanceTrack: 62.74
+  MOT17: null
+  MOT20: null
