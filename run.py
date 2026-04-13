@@ -208,7 +208,7 @@ def cmd_evaluate(args):
             f.write(f"{seq}\n")
 
     print(f"Evaluating {len(seq_dirs)} sequences...")
-    HOTA, IDF1, MOTA, AssA = eval(dataset_path, out_path, seqmap, exp_name, 1, False)
+    HOTA, IDF1, MOTA, AssA = eval(dataset_path, out_path, seqmap, exp_name, 1, args.half_eval)
     print(f"\nResults: HOTA={HOTA}, AssA={AssA}, IDF1={IDF1}, MOTA={MOTA}")
 
 
@@ -275,6 +275,8 @@ def main():
     p_eval.add_argument('--dataset', type=str, default='DanceTrack')
     p_eval.add_argument('--split', type=str, default='val')
     p_eval.add_argument('--out-path', type=str, default=None)
+    p_eval.add_argument('--half-eval', action='store_true',
+                        help='Use gt_val_half.txt instead of gt.txt (val-half eval)')
     p_eval.set_defaults(func=cmd_evaluate)
 
     # --- train-mekf ---

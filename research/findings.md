@@ -57,6 +57,47 @@ These are SOTA-beating targets. Any monotone improvement across all three is pub
 
 **Conclusion**: The default MOT17 preset (a1=10, a2=10, wx/wy=5, max_age=30, high_score=0.6, +CMC) appears near-optimal in this 4-param neighborhood. The 4.5 HOTA contributed by CMC vastly dominates any other parameter tweak. Further gains likely require **post-processing** changes (DTI, GSI, global_opt) or **algorithmic** changes (better association, learned cost, OC-SORT style observation-centric correction).
 
+### Corrected SOTA Comparison (2026-04-14)
+
+User-flagged: published "SOTA ~65" numbers are **MOT17 test set** (portal-submitted), not val. Re-extracted val-half HOTA from papers in `papers/`:
+
+| Dataset | Motion-only val-half SOTA | Source | Our HOTA | Gap |
+|---------|---------------------------|--------|----------|-----|
+| MOT17 val-half | UCMCTrack+ **72.97** | UCMC paper Table 5 | 71.486 | **−1.48** |
+| MOT17 val-half | OC-SORT 66.5 | OC-SORT Table 5 | 71.486 | +4.99 |
+| MOT17 val-half | ByteTrack 67.85 | Hybrid-SORT Table 7 | 71.486 | +3.64 |
+| MOT20 val-half | SparseTrack **68.9** | SparseTrack Table 4 | 74.11* | (need val-half eval) |
+| MOT20 val-half | ByteTrack+GMC 69.9 | SparseTrack Table 5 | 74.11* | (*full-train eval) |
+| DanceTrack val | Hybrid-SORT **63.0** | Hybrid-SORT Table 4 | 62.74 | −0.26 |
+| DanceTrack val | UCMCTrack 60.42 | UCMC Table 4 | 62.74 | +2.32 |
+
+*MOT20 number is on full train; need to redo on first/second-half split.
+
+**Revised 10%-above-SOTA targets:**
+- DanceTrack: 63.0 × 1.10 = **69.3** (need +6.6 from baseline; very hard, prior 334 expts)
+- MOT17 val-half: 72.97 × 1.10 = **80.3** (need +8.8 from baseline; needs algorithmic novelty)
+- MOT20 val-half: 68.9 × 1.10 = **75.8** (achievable if our 74.11 holds on val-half)
+
+**Realistic milestones to chase first** (before 10%-above-SOTA):
+1. Match UCMCTrack+ on MOT17 val-half (72.97) — close the −1.48 gap
+2. Properly eval MOT20 val-half — confirm if 74.11 holds
+3. Match Hybrid-SORT on DanceTrack val (63.0) — close the −0.26 gap
+
+### Fair val-half Evaluation (2026-04-14)
+
+After filtering tracker output to val-half frames (per-seq start frame from gt_val_half.txt) and evaluating against gt_val_half:
+
+| Dataset | Our val HOTA | SOTA (val) | Gap | 10%-above target | Status |
+|---------|-------------|------------|-----|------------------|--------|
+| DanceTrack val | 62.74 | 63.0 | −0.26 | 69.30 | ~at SOTA |
+| MOT17 val-half | **68.54** | 72.97 | **−4.43** | 80.27 | behind |
+| MOT20 val-half | **74.68** | 68.9 | **+5.78** | 75.79 | above SOTA, near target |
+
+**Priority for future experiments**:
+1. **MOT17** — biggest opportunity. 4.43 HOTA gap to UCMCTrack+ (their own paper!). Something in our config or postprocessing is suboptimal vs the original UCMCTrack+. Investigate: per-seq fps, Kalman dt, CMC implementation details, confidence thresholds.
+2. **MOT20** — 1.1 HOTA away from 10% target. Likely achievable with minor tuning.
+3. **DanceTrack** — saturated after 334 prior experiments. Would need novel paradigm. Lowest-priority for gap-closing given difficulty.
+
 ## Lessons and Constraints (from prior DanceTrack research)
 
 - Height and size features saturate at low discriminative power on dance (47.8% pairs within 10%)

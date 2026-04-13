@@ -80,8 +80,20 @@ next_actions:
 experiment_counter: 2
 best_per_dataset:
   DanceTrack: 62.74
-  MOT17: 71.486
-  MOT20: 74.105
+  MOT17_fullgt: 71.486
+  MOT17_valhalf: 68.542
+  MOT20_fullgt: 74.105
+  MOT20_valhalf: 74.68
+
+sota_val_half:
+  DanceTrack: 63.0   # Hybrid-SORT (HMIoU+ROCM+TCM, no ReID)
+  MOT17: 72.97       # UCMCTrack+ (paper Table 5)
+  MOT20: 68.9        # SparseTrack (paper Table 4)
+
+targets_10pct_above:
+  DanceTrack: 69.30
+  MOT17: 80.27
+  MOT20: 75.79
 
 user_target: |
   User final target: "10% improvement from SOTA" — must be apples-to-apples.
@@ -112,9 +124,20 @@ user_target: |
   superseded by this 10%-above-SOTA goal.
 
 next_experiments_queue:
-  - E01: ablate MeKF-aux off on MOT17 (H2)
-  - E02: ablate CMC on DanceTrack + off on MOT17/MOT20 moving-cam seqs (H3)
-  - E03: sweep (a1, a2, wx, wy) on MOT17 per-seq fps
-  - E04: enable backward-fusion on MOT17 and MOT20 (was key for DanceTrack)
-  - E05: try different conf_thresh / high_score cutoffs per dataset
-  - E06: test if postprocessing pipeline (GSI, global_opt, merge) applies to MOT17/20
+  - E10: properly eval MOT20 val-half (first half train as val) — confirm 74.11 vs SparseTrack 68.9
+  - E11: close 1.48 gap on MOT17 vs UCMCTrack+ — try wider conf range, postprocess off, EMA
+  - E12: test OC-SORT style observation-centric re-update for occlusion recovery
+  - E13: try SparseTrack-style cascading on MOT20 (depth-aware)
+  - E14: ablation: post-proc components (DTI/GSI/global_opt/merge) ON/OFF on MOT17
+
+confirmed_negatives_mot17:
+  - MeKF-aux: -0.26 HOTA
+  - backward-fusion: -0.60 HOTA
+  - per-seq fps: -0.06 HOTA
+  - DanceTrack-tuned a1/a2: -0.75 HOTA
+  - looser gates: -1.00 HOTA
+  - tighter wx/wy: -0.16 HOTA
+  - wider noise: -0.51 HOTA
+
+confirmed_positives_mot17:
+  - GroundPlaneCMC: +4.49 HOTA (BIG)
