@@ -8,6 +8,14 @@ research_question: |
 
 phase: bootstrap
 
+constraints:
+  - motion_only: "No appearance/ReID features. Only motion, geometry,
+    detection confidence, and scene calibration may be used.
+    Confirmed by user 2026-04-13."
+  - comparable_sota: "When comparing to SOTA, compare only motion-only
+    trackers (UCMCTrack, SORT, OC-SORT, Hybrid-SORT motion-only,
+    SparseTrack motion-only variants)."
+
 datasets:
   DanceTrack:
     split: val
