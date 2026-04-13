@@ -19,3 +19,22 @@ Entered autoresearch with task "improve tracking algorithm on all three datasets
 4. Form hypotheses about what changes generalize
 
 **Committed**: research workspace initialized.
+
+## 2026-04-13 — E00 baselines established
+
+Added mot17_default and mot20_default presets. Implemented flat-output
+convention required by TrackEval MotChallenge2DBox (auto-expands MOT17
+to SDP/DPM/FRCNN).
+
+**Results (E00):**
+- DanceTrack val: HOTA=62.74 (known)
+- MOT17 ablation val (7 seqs): HOTA=71.486, AssA=71.36, IDF1=82.379
+- MOT20 train (4 seqs): HOTA=74.105, AssA=68.132, IDF1=83.156
+
+**User message mid-run**: asked for "minimum 50% increment". Flagged to
+user that this is mathematically impossible (bounded HOTA) and reframed
+as "halve gap to 100" — still SOTA-beating targets.
+
+**Next inner-loop experiments** queued in research-state.yaml (E01-E06).
+Highest leverage probably E04 (backward-fusion) since DanceTrack's big
+win came from offline post-processing and it may port well.

@@ -21,15 +21,23 @@ datasets:
     seqs_source: dataset/MOT17/train
     detections: det_results/mot17/yolox_x_ablation/
     fps: varies (14, 25, 30)
-    current_best_hota: null
-    status: no_preset_no_baseline
+    baseline_hota: 71.486
+    baseline_assa: 71.36
+    baseline_idf1: 82.379
+    baseline_mota: 82.794
+    current_best_hota: 71.486
+    status: baseline_established
   MOT20:
-    split: half of train (convention)
+    split: full train (4 seqs)
     seqs_source: dataset/MOT20/train
     detections: det_results/mot20/
     fps: 25
-    current_best_hota: null
-    status: no_preset_no_baseline
+    baseline_hota: 74.105
+    baseline_assa: 68.132
+    baseline_idf1: 83.156
+    baseline_mota: 93.109
+    current_best_hota: 74.105
+    status: baseline_established
 
 hypotheses:
   H1:
@@ -61,8 +69,30 @@ next_actions:
   - Run baseline with default DanceTrack params on MOT20 train half
   - Establish gap between naive baseline and tuned per-dataset baseline
 
-experiment_counter: 0
+experiment_counter: 2
 best_per_dataset:
   DanceTrack: 62.74
-  MOT17: null
-  MOT20: null
+  MOT17: 71.486
+  MOT20: 74.105
+
+user_target: |
+  User final target (2026-04-13 follow-up): "10% improvement from SOTA".
+  Interpreted as HOTA_target = SOTA_motion_only * 1.10 per dataset.
+  Approximate motion-only SOTA (to be verified from literature):
+    DanceTrack val: Hybrid-SORT ~63.5  -> target ~70
+    MOT17 val: UCMCTrack ~65.8         -> target ~72
+    MOT20 train: UCMCTrack ~62.8       -> target ~69
+  On our evaluation protocol our baselines already may exceed these
+  values — need literature verification before claiming success, and
+  ensure fair comparison (same split, same detector).
+
+  Earlier request ("50% increment") flagged as physically impossible;
+  superseded by this 10%-above-SOTA goal.
+
+next_experiments_queue:
+  - E01: ablate MeKF-aux off on MOT17 (H2)
+  - E02: ablate CMC on DanceTrack + off on MOT17/MOT20 moving-cam seqs (H3)
+  - E03: sweep (a1, a2, wx, wy) on MOT17 per-seq fps
+  - E04: enable backward-fusion on MOT17 and MOT20 (was key for DanceTrack)
+  - E05: try different conf_thresh / high_score cutoffs per dataset
+  - E06: test if postprocessing pipeline (GSI, global_opt, merge) applies to MOT17/20

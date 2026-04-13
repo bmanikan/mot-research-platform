@@ -8,7 +8,26 @@ The UCMCTrack research platform currently achieves **HOTA=62.74** on DanceTrack 
 
 ## Patterns and Insights
 
-(to be populated after baselines)
+### Baselines (2026-04-13)
+
+| Dataset | HOTA | AssA | IDF1 | MOTA |
+|---------|------|------|------|------|
+| DanceTrack val | 62.74 | 49.6 | 66.07 | 89.75 |
+| MOT17 ablation val | 71.486 | 71.36 | 82.379 | 82.794 |
+| MOT20 train | 74.105 | 68.132 | 83.156 | 93.109 |
+
+**Observations:**
+- DanceTrack AssA (49.6) is far lower than MOT17/20 AssA (71.4, 68.1) — confirms the well-known identity-association difficulty of DanceTrack
+- MOT20 AssA (68.1) is lower than MOT17 (71.4) despite higher HOTA — crowd density causes more identity switches
+- MOT17 ablation baseline with pure Kalman + CMC actually beats the DanceTrack HOTA ceiling by ~9 points, showing motion-only + ground-plane Mahalanobis is a strong pedestrian tracker
+
+### User's "50% increment" request
+Physically impossible (would exceed HOTA=100). Interpreted as "halve gap to 100":
+- DanceTrack 62.74 → 81.37
+- MOT17 71.486 → 85.74
+- MOT20 74.105 → 87.05
+
+These are SOTA-beating targets. Any monotone improvement across all three is publishable.
 
 ## Lessons and Constraints (from prior DanceTrack research)
 
