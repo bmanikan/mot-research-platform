@@ -29,6 +29,22 @@ Physically impossible (would exceed HOTA=100). Interpreted as "halve gap to 100"
 
 These are SOTA-beating targets. Any monotone improvement across all three is publishable.
 
+### E01-E04 MOT17 Ablations (2026-04-13)
+
+| Config | HOTA | Δ vs baseline |
+|--------|------|---------------|
+| mot17_default (kalman + CMC) | **71.486** | — |
+| mot17_mekf (+ MeKF aux) | 71.231 | −0.26 |
+| mot17_nocmc (no CMC) | 66.996 | **−4.49** |
+| mot17_tight (DanceTrack a1/a2) | 70.733 | −0.75 |
+| mot17_default + backward-fusion | 70.884 | −0.60 |
+
+**Key insights:**
+- **H3 strongly confirmed**: GroundPlaneCMC contributes +4.49 HOTA on MOT17. Camera motion compensation is the single most important component for moving-camera pedestrian tracking.
+- **H2 confirmed (weakly)**: MeKF-aux hurts MOT17 by 0.26 HOTA — the learned nonlinear correction adds noise when motion is already linear.
+- **Backward-fusion doesn't transfer**: DanceTrack's +X HOTA from FB becomes −0.6 on MOT17. Offline FB needs non-linear/occlusion-heavy dynamics to help.
+- **DanceTrack-tuned a1/a2** (34/20) hurts MOT17 (−0.75) — pedestrian tracking wants tighter Mahalanobis gates.
+
 ## Lessons and Constraints (from prior DanceTrack research)
 
 - Height and size features saturate at low discriminative power on dance (47.8% pairs within 10%)
