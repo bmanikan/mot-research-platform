@@ -61,6 +61,26 @@ def cmd_track(args):
     seq_name = args.seq
     dataset = args.dataset
 
+    # Per-sequence fps from seqinfo.ini (overrides preset fps)
+    if args.use_seq_fps:
+        seqinfo_candidates = [
+            f"dataset/{dataset}/train/{seq_name}/seqinfo.ini",
+            f"dataset/{dataset}/train/{seq_name}-SDP/seqinfo.ini",
+            f"dataset/{dataset}/val/{seq_name}/seqinfo.ini",
+        ]
+        for sip in seqinfo_candidates:
+            if os.path.exists(sip):
+                with open(sip) as fh:
+                    for line in fh:
+                        if line.startswith("frameRate"):
+                            try:
+                                config.fps = float(line.split("=")[1].strip())
+                                print(f"[per-seq fps] {seq_name} -> fps={config.fps}")
+                            except Exception:
+                                pass
+                            break
+                break
+
     # Resolve paths
     det_path = args.det_path
     cam_path = args.cam_path
@@ -246,6 +266,8 @@ def main():
     p_track.add_argument('--max-age', type=int, default=None)
     p_track.add_argument('--high-score', type=float, default=None)
     p_track.add_argument('--conf-thresh', type=float, default=None)
+    p_track.add_argument('--use-seq-fps', action='store_true',
+                         help='Read fps from seqinfo.ini per sequence')
     p_track.set_defaults(func=cmd_track)
 
     # --- evaluate ---

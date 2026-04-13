@@ -12,5 +12,5 @@ for seq in $SEQS; do
     --det-path det_results/mot17/yolox_x_ablation \
     --cam-path cam_para/MOT17 \
     --gmc-path gmc/mot17 \
-    --out-path $OUT --hp 2>&1 | tail -3
+    --out-path $OUT --hp --use-seq-fps 2>&1 | tail -3
 done

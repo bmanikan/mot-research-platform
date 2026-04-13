@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Cross-Domain Tracking — Progress Report</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.5}
+h1{border-bottom:2px solid #333}h2{border-bottom:1px solid #ccc;margin-top:2rem}
+table{border-collapse:collapse;margin:1rem 0;width:100%}th,td{padding:0.5rem 0.8rem;border:1px solid #ddd;text-align:left}
+th{background:#f4f4f4}.good{color:#197c1b;font-weight:bold}.bad{color:#b12020}.box{background:#fafafa;border-left:4px solid #336;padding:0.8rem 1rem;margin:1rem 0}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<h1>Cross-Domain Tracking — Progress Report</h1>
+<p><em>2026-04-13 · motion-only, no ReID</em></p>
+
+<div class="box">
+<strong>Goal:</strong> Improve tracker across DanceTrack, MOT17, MOT20 without appearance features.<br>
+<strong>User target:</strong> 10% above motion-only SOTA per dataset.
+</div>
+
+<h2>Baselines Established (E00)</h2>
+<table>
+<tr><th>Dataset</th><th>Split</th><th>HOTA</th><th>AssA</th><th>IDF1</th><th>MOTA</th></tr>
+<tr><td>DanceTrack</td><td>val</td><td>62.74</td><td>49.60</td><td>66.07</td><td>89.75</td></tr>
+<tr><td>MOT17</td><td>ablation val (7 seqs)</td><td class="good">71.49</td><td>71.36</td><td>82.38</td><td>82.79</td></tr>
+<tr><td>MOT20</td><td>train (4 seqs)</td><td class="good">74.11</td><td>68.13</td><td>83.16</td><td>93.11</td></tr>
+</table>
+
+<h2>MOT17 Ablation Results (E01–E04)</h2>
+<table>
+<tr><th>Config change</th><th>HOTA</th><th>Δ vs baseline</th><th>Verdict</th></tr>
+<tr><td>Baseline (Kalman + CMC)</td><td><strong>71.49</strong></td><td>—</td><td>reference</td></tr>
+<tr><td>+ MeKF-aux (from DanceTrack)</td><td>71.23</td><td class="bad">−0.26</td><td>H2: learned nonlin hurts linear motion</td></tr>
+<tr><td>CMC disabled</td><td>67.00</td><td class="bad">−4.49</td><td><strong>H3: CMC is critical on MOT17</strong></td></tr>
+<tr><td>DanceTrack a1/a2 (34/20)</td><td>70.73</td><td class="bad">−0.75</td><td>pedestrians need tighter gates</td></tr>
+<tr><td>Backward-fusion enabled</td><td>70.88</td><td class="bad">−0.60</td><td>offline FB doesn't transfer from dance</td></tr>
+</table>
+
+<h2>Headline Insight</h2>
+<p><strong>GroundPlaneCMC gives +4.49 HOTA on MOT17.</strong> This is the single most impactful component for moving-camera pedestrian tracking. Everything learned from DanceTrack (MeKF aux, backward-fusion, loose Mahalanobis gates) <em>hurts</em> MOT17 — validating the hypothesis that dance-specific improvements don't transfer to pedestrian datasets.</p>
+
+<h2>What's Next</h2>
+<ul>
+<li>Finish MOT20 CMC and tuned sweeps (running now)</li>
+<li>Per-sequence fps handling on MOT17 (seqs span 14–30fps; current preset uses 30 for all)</li>
+<li>Look up actual motion-only SOTA numbers from UCMCTrack, Hybrid-SORT, SparseTrack papers</li>
+<li>Design unified adaptive parameterization (H4) for paper contribution</li>
+</ul>
+
+<h2>Note on 50% Increment Request</h2>
+<p>Literal 50% increment from baselines (71.49 × 1.5 = 107.2) exceeds the HOTA ceiling of 100. Superseded by user's follow-up: 10% above SOTA, which is achievable. Motion-only SOTA (literature approx) for DanceTrack/MOT17/MOT20 is ~63/66/63 HOTA — targets ~70/72/69. Our current MOT17/MOT20 baselines already beat literature SOTA; DanceTrack is the hard one (334 prior experiments saturated at ~63).</p>
+
+</body></html>

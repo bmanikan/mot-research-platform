@@ -45,6 +45,18 @@ These are SOTA-beating targets. Any monotone improvement across all three is pub
 - **Backward-fusion doesn't transfer**: DanceTrack's +X HOTA from FB becomes −0.6 on MOT17. Offline FB needs non-linear/occlusion-heavy dynamics to help.
 - **DanceTrack-tuned a1/a2** (34/20) hurts MOT17 (−0.75) — pedestrian tracking wants tighter Mahalanobis gates.
 
+### MOT17 Param Sweep (2026-04-14)
+
+| Config | HOTA | Δ vs baseline |
+|--------|------|---------------|
+| mot17_default | 71.486 | — |
+| + per-seq fps | 71.427 | −0.06 |
+| v2 (loose a1=5, max_age=60) | 70.483 | −1.00 |
+| v3 (a1=15, wx/wy=3) | 71.327 | −0.16 |
+| v4 (wx/wy=10) | 70.978 | −0.51 |
+
+**Conclusion**: The default MOT17 preset (a1=10, a2=10, wx/wy=5, max_age=30, high_score=0.6, +CMC) appears near-optimal in this 4-param neighborhood. The 4.5 HOTA contributed by CMC vastly dominates any other parameter tweak. Further gains likely require **post-processing** changes (DTI, GSI, global_opt) or **algorithmic** changes (better association, learned cost, OC-SORT style observation-centric correction).
+
 ## Lessons and Constraints (from prior DanceTrack research)
 
 - Height and size features saturate at low discriminative power on dance (47.8% pairs within 10%)
