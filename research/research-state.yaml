@@ -84,15 +84,29 @@ best_per_dataset:
   MOT20: 74.105
 
 user_target: |
-  User final target (2026-04-13 follow-up): "10% improvement from SOTA".
-  Interpreted as HOTA_target = SOTA_motion_only * 1.10 per dataset.
-  Approximate motion-only SOTA (to be verified from literature):
-    DanceTrack val: Hybrid-SORT ~63.5  -> target ~70
-    MOT17 val: UCMCTrack ~65.8         -> target ~72
-    MOT20 train: UCMCTrack ~62.8       -> target ~69
-  On our evaluation protocol our baselines already may exceed these
-  values — need literature verification before claiming success, and
-  ensure fair comparison (same split, same detector).
+  User final target: "10% improvement from SOTA" — must be apples-to-apples.
+
+  CRITICAL CORRECTION (2026-04-14, user-flagged):
+  Published MOT17/MOT20 SOTA numbers (~65.8 HOTA) are from the held-out
+  TEST set submitted to the MOTChallenge portal. Our 71.49/74.11 HOTA
+  are from val/train splits — NOT comparable. To compare fairly:
+
+  Option A — val-half comparison (no portal submission required):
+    UCMCTrack paper reports val-half numbers in ablation tables.
+    Need to extract those from the paper.
+    Hybrid-SORT paper also reports val numbers.
+
+  Option B — test set submission (true SOTA comparison):
+    Run tracker on MOT17 test (01,03,06,07,08,12,14) and MOT20 test
+    (04,06,07,08) — no local GT.  Submit zip to motchallenge.net.
+    Daily submission limits apply (~1 per day MOT20, 1/4 days MOT17).
+
+  DanceTrack: convention IS to report on val. Our 62.74 IS comparable.
+
+  Revised baselines until val-vs-test resolved:
+    DanceTrack val 62.74 — comparable, real
+    MOT17 ablation val 71.49 — inflated by detector overlap with train half
+    MOT20 train 74.11 — same issue (eval on training data)
 
   Earlier request ("50% increment") flagged as physically impossible;
   superseded by this 10%-above-SOTA goal.
