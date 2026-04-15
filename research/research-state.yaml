@@ -81,7 +81,7 @@ experiment_counter: 2
 best_per_dataset:
   DanceTrack: 62.74
   MOT17_fullgt: 71.486
-  MOT17_valhalf: 68.542
+  MOT17_valhalf: 69.102  # per-seq tuned via benchmark.py, no postprocess
   MOT20_fullgt: 74.105
   MOT20_valhalf: 74.68
 

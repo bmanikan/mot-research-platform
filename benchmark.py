@@ -52,7 +52,7 @@ DATASET_CONFIGS = {
         "sequences": ["MOT17-02", "MOT17-04", "MOT17-05", "MOT17-09",
                        "MOT17-10", "MOT17-11", "MOT17-13"],
         "suffix": "-SDP",
-        "half_eval": False,
+        "half_eval": True,
         "seq_params": MOT17_SEQ_PARAMS,
         "default_params": {
             "a1": 10.0, "a2": 10.0, "wx": 0.5, "wy": 0.5,
@@ -68,7 +68,7 @@ DATASET_CONFIGS = {
         "gt_path": "dataset/MOT20/train",
         "sequences": ["MOT20-01", "MOT20-02", "MOT20-03", "MOT20-05"],
         "suffix": "",
-        "half_eval": False,
+        "half_eval": True,
         "seq_params": MOT20_SEQ_PARAMS,
         "default_params": {
             "a1": 10.0, "a2": 10.0, "wx": 0.3, "wy": 0.4,
@@ -84,7 +84,7 @@ DATASET_CONFIGS = {
         "gt_path": "dataset/dancetrack/val",
         "sequences": None,  # auto-detect
         "suffix": "",
-        "half_eval": False,
+        "half_eval": True,
         "seq_params": DANCETRACK_SEQ_PARAMS,
         "default_params": {
             "a1": 34.0, "a2": 20.0, "wx": 5.0, "wy": 10.0,

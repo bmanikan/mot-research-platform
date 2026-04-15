@@ -98,6 +98,21 @@ After filtering tracker output to val-half frames (per-seq start frame from gt_v
 2. **MOT20** — 1.1 HOTA away from 10% target. Likely achievable with minor tuning.
 3. **DanceTrack** — saturated after 334 prior experiments. Would need novel paradigm. Lowest-priority for gap-closing given difficulty.
 
+### MOT17 Per-Seq Tuned (benchmark.py, 2026-04-15)
+
+`benchmark.py` already had per-sequence tuned params from the original UCMCTrack work: each seq has its own (wx, wy, a1, max_age, fps). E.g., MOT17-02 wants wx=0.1, wy=0.2 (50× tighter than our default), MOT17-10/11/13 want a1=40-60 (much higher Mahalanobis gate).
+
+| Configuration | MOT17 val-half HOTA |
+|---------------|---------------------|
+| Default preset (no postproc) | 68.542 |
+| Per-seq tuned (no postproc) | **69.102** (+0.56) |
+| Per-seq tuned + postprocess  | 67.069 (postprocess hurts val-half) |
+
+Per-seq tuning gives only +0.56, not the ~4 HOTA needed to match UCMCTrack+. Postprocessing pipeline (DTI/GSI/global_opt) actually hurts when evaluated on val-half — it creates artifacts at the half-boundary. Remaining gap is likely from:
+- Detection set differences (we use yolox_x_ablation, paper may use different)
+- C-BIoU/cost function nuances
+- Track confidence handling
+
 ## Lessons and Constraints (from prior DanceTrack research)
 
 - Height and size features saturate at low discriminative power on dance (47.8% pairs within 10%)
