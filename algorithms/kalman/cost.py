@@ -23,9 +23,11 @@ class MahalanobisCBIoU(CostFunction):
       when det's implied velocity direction disagrees with track's KF velocity
     """
 
-    def __init__(self, ocm_weight: float = 0.0, ocm_min_speed: float = 0.1):
+    def __init__(self, ocm_weight: float = 0.0, ocm_min_speed: float = 0.1,
+                 hmiou: bool = False):
         self.ocm_weight = float(ocm_weight)
         self.ocm_min_speed = float(ocm_min_speed)
+        self.hmiou = bool(hmiou)  # Height-Modulated IoU (Hybrid-SORT)
 
     def compute(self, tracks, dets, track_indices, det_indices, stage="high") -> np.ndarray:
         num_det = len(det_indices)
@@ -80,6 +82,10 @@ class MahalanobisCBIoU(CostFunction):
                         area2 = db[2] * db[3]
                         union = area1 + area2 - inter
                         iou = inter / max(union, 1e-6)
+                        if self.hmiou and h_trk > 0 and h_det > 0:
+                            # Height modulation: IoU * min(h1,h2)/max(h1,h2)
+                            h_align = min(h_trk, h_det) / max(h_trk, h_det)
+                            iou = iou * h_align
                         if iou < 0.01:
                             iou_penalty = 10.0
 

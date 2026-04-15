@@ -46,6 +46,8 @@ def cmd_track(args):
             config.conf_thresh = args.conf_thresh
         if args.ocm_weight is not None:
             config.ocm_weight = args.ocm_weight
+        if args.hmiou:
+            config.hmiou = True
     else:
         config = TrackerConfig(
             a1=args.a1 or 34.0,
@@ -272,6 +274,8 @@ def main():
                          help='Read fps from seqinfo.ini per sequence')
     p_track.add_argument('--ocm-weight', type=float, default=None,
                          help='OCM (Observation-Centric Momentum) weight')
+    p_track.add_argument('--hmiou', action='store_true',
+                         help='Use Height-Modulated IoU (Hybrid-SORT style)')
     p_track.set_defaults(func=cmd_track)
 
     # --- evaluate ---

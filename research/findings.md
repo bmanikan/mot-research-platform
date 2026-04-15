@@ -122,6 +122,17 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E14: HMIoU (Height-Modulated IoU) — no effect on either dataset (2026-04-16)
+
+Implemented Hybrid-SORT-style HMIoU: IoU → IoU × min(h₁,h₂)/max(h₁,h₂) in the C-BIoU gate. Tested on DanceTrack val (forward-only) and MOT17 val-half:
+
+| Configuration | DanceTrack HOTA | MOT17 val-half HOTA |
+|---------------|-----------------|---------------------|
+| Baseline | 61.569 | 68.542 |
+| + HMIoU | 61.569 (exact match) | 68.542 (exact match) |
+
+Bit-identical results. The existing `h_cost = 32·(Δh/h)²` additive height penalty already dominates height alignment; height-modulating the rarely-triggered IoU-gate threshold (fires only when C-BIoU < 0.01) changes no matching decisions in practice.
+
 ### E13: OCM (Observation-Centric Momentum) on MOT17 — negative
 
 Implemented Hybrid-SORT-style OCM as `MahalanobisCBIoU(ocm_weight=w)`: penalty = w·(1 − cos(track_vel, det_displacement)) in ground-plane coordinates. Weight sweep on MOT17 val-half:

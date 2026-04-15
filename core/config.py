@@ -14,6 +14,7 @@ class TrackerConfig:
     motion_model: str = "kalman+mekf_aux"
     cost_function: str = "mahalanobis_cbiou"
     ocm_weight: float = 0.0
+    hmiou: bool = False
     assignment: str = "lapjv"
     association_strategy: str = "two_stage"
     lifecycle: str = "default"
@@ -182,7 +183,7 @@ def build_tracker(config: TrackerConfig, detector=None):
 
     # 2. Cost function
     if config.cost_function == "mahalanobis_cbiou":
-        cost_fn = MahalanobisCBIoU(ocm_weight=config.ocm_weight)
+        cost_fn = MahalanobisCBIoU(ocm_weight=config.ocm_weight, hmiou=config.hmiou)
     elif config.cost_function == "moiou":
         from algorithms.memosort.cost import MoIoUCost
         cost_fn = MoIoUCost()
