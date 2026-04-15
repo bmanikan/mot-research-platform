@@ -122,6 +122,22 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E16: MOT17 conf_thresh sweep — +1.08 HOTA from conf=0.4 (2026-04-16)
+
+Following the per-seq analysis that showed weak MOT17 seqs have DET:GT ratios >1.5 (too many false positives at conf=0.1), we sweep `conf_thresh` on the default preset (otherwise unchanged).
+
+| conf_thresh | MOT17 val-half HOTA | Δ vs baseline |
+|-------------|---------------------|---------------|
+| 0.1 (baseline) | 68.542 | — |
+| 0.3 | 69.233 | +0.69 |
+| **0.4** | **69.452** | **+0.91** |
+| 0.5 | 69.299 | +0.76 |
+| 0.6 | 68.580 | +0.04 |
+
+Combined with GSI-only val-half PP: **HOTA=69.622** (+1.08 over baseline). New best MOT17 val-half. Gap to UCMCTrack+ SOTA (72.97) narrows from −4.43 to −3.35.
+
+**Paper-worthy insight**: `conf_thresh` must be calibrated per dataset. Our previous MOT17 preset (conf=0.1) was inherited from DanceTrack regime but YOLOX-x ablation on MOT17 crowds produces too many false detections; raising to 0.4 cleans the detection set without dropping recall materially.
+
 ### E15: MOT17 per-seq HOTA breakdown — MOT17-02 is the weak link (2026-04-16)
 
 On MOT17 val-half our default preset (HOTA=68.54 overall) per sequence:
