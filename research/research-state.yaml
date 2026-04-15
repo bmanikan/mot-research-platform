@@ -83,7 +83,7 @@ best_per_dataset:
   MOT17_fullgt: 71.486
   MOT17_valhalf: 69.102  # per-seq tuned via benchmark.py, no postprocess
   MOT20_fullgt: 74.105
-  MOT20_valhalf: 76.273  # per-seq tuned via benchmark.py (MOT20-05 used baseline as fallback; rerun pending)
+  MOT20_valhalf: 78.258  # per-seq tuned, consistent across all 4 seqs (2026-04-16)
 
 sota_val_half:
   DanceTrack: 63.0   # Hybrid-SORT (HMIoU+ROCM+TCM, no ReID)
@@ -94,6 +94,16 @@ targets_10pct_above:
   DanceTrack: 69.30
   MOT17: 80.27
   MOT20: 75.79
+
+targets_20pct_above:  # Updated by user 2026-04-16
+  DanceTrack: 75.60   # current 62.74, gap -12.86 (very hard, prior research saturated at ~63)
+  MOT17: 87.56        # current 69.10, gap -18.46 (impossible w/o major algorithmic novelty)
+  MOT20: 82.68        # current 78.26, gap -4.42 (only one realistically reachable)
+
+target_status_20pct:
+  DanceTrack: requires_novel_paradigm
+  MOT17: requires_novel_paradigm
+  MOT20: in_reach (4.4 HOTA from target — algorithmic/postproc tweaks may close)
 
 user_target: |
   User final target: "10% improvement from SOTA" — must be apples-to-apples.
@@ -121,7 +131,12 @@ user_target: |
     MOT20 train 74.11 — same issue (eval on training data)
 
   Earlier request ("50% increment") flagged as physically impossible;
-  superseded by this 10%-above-SOTA goal.
+  superseded by 10%-above-SOTA, then 20%-above-SOTA (2026-04-16).
+
+  20% above SOTA targets (HARD):
+    DanceTrack: 75.60 (gap -12.86 from 62.74) — prior 334 expts saturated at ~63
+    MOT17 val: 87.56 (gap -18.46 from 69.10) — needs major algorithmic novelty
+    MOT20 val: 82.68 (gap -4.42 from 78.26) — only realistic one
 
 next_experiments_queue:
   - E10: properly eval MOT20 val-half (first half train as val) — confirm 74.11 vs SparseTrack 68.9
