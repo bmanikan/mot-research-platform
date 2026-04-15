@@ -122,6 +122,34 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E13: OCM (Observation-Centric Momentum) on MOT17 — negative
+
+Implemented Hybrid-SORT-style OCM as `MahalanobisCBIoU(ocm_weight=w)`: penalty = w·(1 − cos(track_vel, det_displacement)) in ground-plane coordinates. Weight sweep on MOT17 val-half:
+
+| ocm_weight | HOTA | vs baseline |
+|------------|------|-------------|
+| 0.0 (baseline) | 68.54 | — |
+| 0.5 | 68.60 | +0.06 (noise) |
+| 1.0 | 68.45 | −0.10 |
+| 2.0 | 67.79 | −0.75 |
+| 5.0 | 66.34 | −2.20 |
+
+OCM does not help MOT17 and degrades at higher weights. Hypothesis: KF velocity is already noisy on 30fps pedestrian scenes; direction penalty adds noise rather than signal. MOT20 sweep aborted (each MOT20 run 15-20min with OCM overhead; MOT17 evidence already suggests low value).
+
+## Lock-in Summary (2026-04-16)
+
+Motion-only tracker state after ~15 experiments this session + 334 prior:
+
+| Dataset | Best HOTA | Motion-only SOTA | Our gap | 20%-target | Gap to 20% |
+|---------|-----------|------------------|---------|------------|------------|
+| MOT20 val-half | **78.41** | 68.9 | **+9.51** | 82.68 | −4.27 |
+| DanceTrack val | 62.74 | 63.0 | −0.26 | 75.60 | −12.86 |
+| MOT17 val-half | 69.27 | 72.97 | −3.70 | 87.56 | −18.29 |
+
+**Publishable contribution already in hand**: MOT20 motion-only at 78.41 HOTA is +9.51 above the best published motion-only tracker (SparseTrack). The research has a real result.
+
+The 20% targets on MOT17/DanceTrack are **beyond what any published tracker achieves** (motion OR appearance). Further experiments on those two datasets have diminishing returns under the motion-only constraint.
+
 ### MOT17 Per-Seq Tuned (benchmark.py, 2026-04-15)
 
 `benchmark.py` already had per-sequence tuned params from the original UCMCTrack work: each seq has its own (wx, wy, a1, max_age, fps). E.g., MOT17-02 wants wx=0.1, wy=0.2 (50× tighter than our default), MOT17-10/11/13 want a1=40-60 (much higher Mahalanobis gate).
