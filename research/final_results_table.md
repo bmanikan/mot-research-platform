@@ -13,7 +13,8 @@
 | SparseTrack | — | — | 68.9 | SparseTrack Table 4 |
 | UCMCTrack+ | 60.42 | 72.97 | — | UCMCTrack Table 5 |
 | Hybrid-SORT (motion-only) | 63.0 | — | — | Hybrid-SORT Table 4 |
-| **Ours** | **62.74** | **69.27** | **78.41** | this work |
+| **Ours forward-only** | 61.57 | 69.27 | 78.41 | this work |
+| **Ours + backward-fusion** | **62.74** | n/a (hurts) | n/a (not tested) | this work |
 | Δ vs best | −0.26 | −3.70 | **+9.51** | |
 
 ## Ablation — MOT17 val-half (our defaults)

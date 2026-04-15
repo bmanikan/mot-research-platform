@@ -94,7 +94,7 @@ next_actions:
 
 experiment_counter: 2
 best_per_dataset:
-  DanceTrack: 61.569  # reproducible forward-only; 62.74 claim needs --backward-fusion verification
+  DanceTrack: 62.74   # with --backward-fusion (VERIFIED 2026-04-16); forward-only is 61.57
   MOT17_fullgt: 71.486
   MOT17_valhalf: 69.267  # per-seq tuned + GaussianSmooth-only val-half PP (2026-04-16)
   MOT20_fullgt: 74.105
