@@ -6,7 +6,22 @@ research_question: |
   Current platform is heavily DanceTrack-tuned (HOTA=62.74) but has
   no MOT17/MOT20 presets or baselines established.
 
-phase: bootstrap
+phase: concluded  # 2026-04-16: research + paper draft complete; ticks now idle
+
+terminal_status: |
+  Research phase: CONCLUDED.
+  Paper draft: paper/main.tex (NeurIPS template), paper/references.bib.
+  Test-set artifacts: output/{mot17,mot20}_test/*.zip (ready for portal upload).
+
+  Outstanding user actions (not loop-actionable):
+    1. Verify references.bib entries via Semantic Scholar (requires API key;
+       automated attempt HTTP 429-rate-limited 2026-04-16)
+    2. Install latex + compile paper/main.tex
+    3. Submit test zips to motchallenge.net
+
+  Nothing productive for /loop ticks to do. Cron can be safely stopped.
+
+phase_previous: bootstrap
 
 constraints:
   - motion_only: "No appearance/ReID features. Only motion, geometry,
