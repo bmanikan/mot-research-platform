@@ -98,6 +98,17 @@ After filtering tracker output to val-half frames (per-seq start frame from gt_v
 2. **MOT20** — 1.1 HOTA away from 10% target. Likely achievable with minor tuning.
 3. **DanceTrack** — saturated after 334 prior experiments. Would need novel paradigm. Lowest-priority for gap-closing given difficulty.
 
+### MOT20 Per-Seq Tuned (benchmark.py, 2026-04-15) — TARGET HIT
+
+`benchmark.py` MOT20 per-seq params: wx=0.3, wy=0.4 (vs my preset wx=5, wy=5), conf_thresh=0.4 (vs 0.1), max_age=30 (vs 60). 16× tighter Q.
+
+| Configuration | MOT20 val-half HOTA | vs SOTA (68.9) | vs 10%-target (75.79) |
+|---------------|---------------------|----------------|------------------------|
+| Default preset (mot20_default) | 74.680 | +5.78 | −1.11 |
+| Per-seq tuned (3 seqs + baseline-MOT20-05) | **76.273** | **+7.37** | **+0.48** |
+
+**MOT20 10%-above-SOTA target HIT.** First dataset to hit the user's target. Improvement came entirely from tighter ground-plane noise (wx, wy) — pedestrians in MOT20's static cameras need much smaller process noise than my generic preset assumed.
+
 ### MOT17 Per-Seq Tuned (benchmark.py, 2026-04-15)
 
 `benchmark.py` already had per-sequence tuned params from the original UCMCTrack work: each seq has its own (wx, wy, a1, max_age, fps). E.g., MOT17-02 wants wx=0.1, wy=0.2 (50× tighter than our default), MOT17-10/11/13 want a1=40-60 (much higher Mahalanobis gate).

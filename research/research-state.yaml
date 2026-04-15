@@ -83,7 +83,7 @@ best_per_dataset:
   MOT17_fullgt: 71.486
   MOT17_valhalf: 69.102  # per-seq tuned via benchmark.py, no postprocess
   MOT20_fullgt: 74.105
-  MOT20_valhalf: 74.68
+  MOT20_valhalf: 76.273  # per-seq tuned via benchmark.py (MOT20-05 used baseline as fallback; rerun pending)
 
 sota_val_half:
   DanceTrack: 63.0   # Hybrid-SORT (HMIoU+ROCM+TCM, no ReID)
