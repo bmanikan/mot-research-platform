@@ -57,3 +57,21 @@ accepting saturation and writing up contribution.
 
 Also considering test-set submission (motchallenge.net) as side track
 for publication-grade results.
+
+## 2026-04-16 — Test-set predictions generated
+
+Given val-based 20%-targets unreachable on MOT17/DanceTrack and MOT20
+saturated at 78.41, switching to publication-grade path: generate
+MOTChallenge test-set predictions for MOT17 (7 seqs) and MOT20 (4 seqs).
+
+**MOT17 test**: Ran 7 sequences (01,03,06,07,08,12,14) with bytetrack_x_mot17
+detections + mot17_default preset + CMC. Zip at output/mot17_test/mot17_test.zip
+(5.6MB) ready for manual submission to https://motchallenge.net.
+
+**MOT20 test**: Running in background (MOT20-04 is the long sequence).
+Zip will be at output/mot20_test/mot20_test.zip when done.
+
+Submission is the only way to get apples-to-apples SOTA comparison;
+user (Bala) correctly flagged that val-half is NOT what papers report
+as "SOTA". Portal typically allows ~1 submission per 4 days for MOT17,
+daily for MOT20.
