@@ -22,7 +22,7 @@ Motion-only multi-object trackers (no appearance/ReID) trade simplicity and spee
 
 Motion-only multi-object tracking (MOT) remains attractive despite the appearance-based wave: trackers without ReID features are faster, deployable on edge hardware, and easier to reason about when the domain shifts (e.g., unseen camera calibrations). Yet the literature on motion-only methods is fragmented across benchmarks with very different dynamics---DanceTrack's uniform-appearance non-linear motion, MOT17's multi-fps moving-camera pedestrians, MOT20's static-camera dense crowds. The question of whether a single pipeline can do well on all three has not been cleanly answered under the no-appearance constraint.
 
-We build on the UCMCTrack family of ground-plane Kalman trackers \cite{PLACEHOLDER_ucmctrack2024}\footnote{Citation placeholder---requires verification via Semantic Scholar before camera-ready.} and systematically test which techniques transfer across domains. The paper's contribution is empirical: we document the asymmetry, present a new motion-only SOTA on MOT20 val-half, and provide a minimal postprocess pipeline (``valhalf-pipeline'', Section~\ref{sec:postproc}) that is safe across evaluation protocols.
+We build on the UCMCTrack family of ground-plane Kalman trackers \cite{ucmctrack2024} and systematically test which techniques transfer across domains. The paper's contribution is empirical: we document the asymmetry, present a new motion-only SOTA on MOT20 val-half, and provide a minimal postprocess pipeline (``valhalf-pipeline'', Section~\ref{sec:postproc}) that is safe across evaluation protocols.
 
 \paragraph{Contributions.}
 \begin{enumerate}[topsep=0pt,itemsep=0pt]
@@ -35,7 +35,7 @@ We build on the UCMCTrack family of ground-plane Kalman trackers \cite{PLACEHOLD
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Motion-only MOT.} SORT~\cite{PLACEHOLDER_sort2016} introduced Kalman-filter + Hungarian assignment as a strong motion baseline. ByteTrack~\cite{PLACEHOLDER_bytetrack2022} added two-stage confidence-based matching. OC-SORT~\cite{PLACEHOLDER_ocsort2023} added observation-centric re-update to mitigate Kalman drift during occlusion. Hybrid-SORT~\cite{PLACEHOLDER_hybridsort2023} combined three modules (ROCM, TCM, HMIoU) for nonlinear motion on DanceTrack. SparseTrack~\cite{PLACEHOLDER_sparsetrack2023} introduced depth-aware cascading for dense scenes. UCMCTrack~\cite{PLACEHOLDER_ucmctrack2024} reformulated the Kalman filter in ground-plane coordinates using per-sequence camera calibration.
+\paragraph{Motion-only MOT.} SORT~\cite{sort2016} introduced Kalman-filter + Hungarian assignment as a strong motion baseline. ByteTrack~\cite{bytetrack2022} added two-stage confidence-based matching. OC-SORT~\cite{ocsort2023} added observation-centric re-update to mitigate Kalman drift during occlusion. Hybrid-SORT~\cite{hybridsort2024} combined three modules (ROCM, TCM, HMIoU) for nonlinear motion on DanceTrack. SparseTrack~\cite{sparsetrack2023} introduced depth-aware cascading for dense scenes. UCMCTrack~\cite{ucmctrack2024} reformulated the Kalman filter in ground-plane coordinates using per-sequence camera calibration.
 
 \paragraph{This work.} We do not propose a new association algorithm. Instead, we characterize which parameter and module choices transfer across DanceTrack/MOT17/MOT20 under the motion-only constraint, and report the resulting MOT20 SOTA.
 
@@ -60,7 +60,7 @@ The standard UCMCTrack postprocess pipeline (MergeFragments $\times$3, GlobalOpt
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate on DanceTrack val, MOT17 val-half (ablation split: sequences $\{02,04,05,09,10,11,13\}$, val-half starting at the per-sequence frame indicated in \texttt{gt\_val\_half.txt}), and MOT20 val-half (sequences $\{01,02,03,05\}$). Detections: YOLOX-x for DanceTrack \cite{PLACEHOLDER_yolox2021}; YOLOX-x ablation for MOT17 val-half; published MOT20 detections. Metric: HOTA~\cite{PLACEHOLDER_hota2021}.
+We evaluate on DanceTrack val, MOT17 val-half (ablation split: sequences $\{02,04,05,09,10,11,13\}$, val-half starting at the per-sequence frame indicated in \texttt{gt\_val\_half.txt}), and MOT20 val-half (sequences $\{01,02,03,05\}$). Detections: YOLOX-x for DanceTrack \cite{yolox2021}; YOLOX-x ablation for MOT17 val-half; published MOT20 detections. Metric: HOTA~\cite{hota2021}.
 
 \subsection{Main Results (val-half, motion-only)}
 \label{sec:main}
@@ -168,10 +168,7 @@ Tighter wx/wy v2 (MOT20)   & --             & --       & $-1.22$       \\
 
 A single motion-only MOT pipeline can reach state-of-the-art on MOT20 val-half ($78.41$ HOTA, $+9.51$ over SparseTrack) while remaining at or near the motion-only ceiling on DanceTrack and MOT17. The techniques that unlock each domain are largely disjoint, so publishing a ``one model, three benchmarks'' motion-only paper requires per-dataset parameter presets rather than architectural unification. Code, test-set submissions, and our \texttt{valhalf-pipeline} postprocess are released.
 
-% \bibliographystyle{plainnat}
-% \bibliography{references}
-\section*{References}
-% BibTeX file will be generated after citation verification via Semantic Scholar.
-% All \cite{PLACEHOLDER_*} entries above must be resolved before submission.
+\bibliographystyle{plainnat}
+\bibliography{references}
 
 \end{document}
