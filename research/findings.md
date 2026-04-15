@@ -136,6 +136,20 @@ Implemented Hybrid-SORT-style OCM as `MahalanobisCBIoU(ocm_weight=w)`: penalty =
 
 OCM does not help MOT17 and degrades at higher weights. Hypothesis: KF velocity is already noisy on 30fps pedestrian scenes; direction penalty adds noise rather than signal. MOT20 sweep aborted (each MOT20 run 15-20min with OCM overhead; MOT17 evidence already suggests low value).
 
+### Correction: DanceTrack benchmark reproducibility (2026-04-16)
+
+Fresh `benchmark.py --datasets DanceTrack` (no backward-fusion) gives:
+- **HOTA = 61.569** (not 62.74 as claimed in README)
+
+README's 62.74 likely requires `--backward-fusion` (offline FB with global ID-voting) which benchmark.py does not invoke. The reproducible forward-only number on current config is 61.57.
+
+Revised SOTA comparison:
+- Hybrid-SORT motion-only DanceTrack val HOTA: 63.0
+- Our reproducible forward-only: **61.57** (−1.43 below SOTA)
+- With --backward-fusion (per README claim): 62.74 (−0.26 below SOTA)
+
+Paper must use whichever number is actually reproducible end-to-end.
+
 ## Lock-in Summary (2026-04-16)
 
 Motion-only tracker state after ~15 experiments this session + 334 prior:

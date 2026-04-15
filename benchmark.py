@@ -84,7 +84,7 @@ DATASET_CONFIGS = {
         "gt_path": "dataset/dancetrack/val",
         "sequences": None,  # auto-detect
         "suffix": "",
-        "half_eval": True,
+        "half_eval": False,  # DanceTrack val uses full gt.txt (no val_half convention)
         "seq_params": DANCETRACK_SEQ_PARAMS,
         "default_params": {
             "a1": 34.0, "a2": 20.0, "wx": 5.0, "wy": 10.0,
