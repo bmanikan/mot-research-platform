@@ -57,8 +57,8 @@
 
 | Dataset | Seqs | Detections | Preset | Zip |
 |---------|------|-----------|--------|-----|
-| MOT17 test | 01,03,06,07,08,12,14 | bytetrack_x_mot17 | mot17_default+CMC | output/mot17_test/mot17_test.zip (5.6MB, ready) |
-| MOT20 test | 04,06,07,08 | det_results/mot20 | per-seq tuned | output/mot20_test/mot20_test.zip (building) |
+| MOT17 test | 01,03,06,07,08,12,14 | bytetrack_x_mot17 | mot17_default+CMC | output/mot17_test/mot17_test.zip (5.6MB, ✓ ready) |
+| MOT20 test | 04,06,07,08 | det_results/mot20 | per-seq tuned (wx=0.3,wy=0.4,conf=0.4) | output/mot20_test/mot20_test.zip (6.5MB, ✓ ready) |
 
 Manual upload to https://motchallenge.net required for publication-grade HOTA.
 
