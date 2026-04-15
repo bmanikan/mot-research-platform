@@ -122,6 +122,24 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E15: MOT17 per-seq HOTA breakdown — MOT17-02 is the weak link (2026-04-16)
+
+On MOT17 val-half our default preset (HOTA=68.54 overall) per sequence:
+
+| Seq | HOTA | Notes |
+|-----|------|-------|
+| MOT17-02 | **51.48** | **severe outlier** (ranked 7/7) |
+| MOT17-05 | 59.29 | low |
+| MOT17-10 | 57.20 | low |
+| MOT17-11 | 61.03 | low |
+| MOT17-13 | 68.62 | mid |
+| MOT17-09 | 70.22 | good |
+| MOT17-04 | **79.93** | best |
+
+MOT17-02 needs `wx=0.1, wy=0.2` (50× tighter than our default `wx=5, wy=5`) per the benchmark.py per-seq params — static camera, slow pedestrians. MOT17-05/10/11 also benefit from tighter or higher-gate params. This is consistent with UCMCTrack+'s paper-reported 72.97 HOTA relying on per-seq tuning tables, and explains our −3.7 gap: our "mot17_default" global preset is compromised across 7 very different scenes.
+
+Actionable for paper: emphasize that a single global preset cannot match per-seq-tuned UCMCTrack+ on MOT17 val-half; our +0.56 from per-seq tuning is hurt by unfavorable eval-protocol interaction with the postprocess pipeline.
+
 ### E14: HMIoU (Height-Modulated IoU) — no effect on either dataset (2026-04-16)
 
 Implemented Hybrid-SORT-style HMIoU: IoU → IoU × min(h₁,h₂)/max(h₁,h₂) in the C-BIoU gate. Tested on DanceTrack val (forward-only) and MOT17 val-half:
