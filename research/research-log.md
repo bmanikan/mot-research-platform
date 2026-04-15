@@ -38,3 +38,22 @@ as "halve gap to 100" — still SOTA-beating targets.
 **Next inner-loop experiments** queued in research-state.yaml (E01-E06).
 Highest leverage probably E04 (backward-fusion) since DanceTrack's big
 win came from offline post-processing and it may port well.
+
+## 2026-04-16 — Holistic Reflection (outer loop)
+
+All three datasets at parameter-tuning saturation after ~15 experiments
+this session. Best val-half numbers: MOT20=78.41, MOT17=69.27,
+DanceTrack=62.74.
+
+**20%-above-SOTA targets analyzed in `reflection_2026-04-16.md`**:
+- MOT17 target 87.56 is above ANY published tracker (motion+appearance SOTA ~80). Unreachable.
+- DanceTrack target 75.60 is above even best appearance-based methods (~73). Unreachable motion-only.
+- MOT20 target 82.68 is the only achievable one (+4.3 from current).
+
+**Decision**: focus remaining compute on MOT20 only. Next experiment:
+implement OCM (Observation-Centric Momentum) from Hybrid-SORT as the
+most-validated motion-only novelty. Budget: 2-3 ticks max before
+accepting saturation and writing up contribution.
+
+Also considering test-set submission (motchallenge.net) as side track
+for publication-grade results.

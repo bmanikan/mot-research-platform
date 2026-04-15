@@ -12,14 +12,20 @@ from core.cost import CostFunction
 
 
 class MahalanobisCBIoU(CostFunction):
-    """Mahalanobis distance + height penalty + C-BIoU gating.
+    """Mahalanobis distance + height penalty + C-BIoU gating (+ optional OCM).
 
     - base_cost = Mahalanobis distance
     - h_cost = 32 * (h_ratio)^2
     - iou_penalty = 10.0 if C-BIoU < 0.01 (with MeKF predicted bbox for coasted tracks)
     - Low-conf stage uses smaller C-BIoU buffer (0.03 vs 0.05)
     - Tentative stage has no IoU gating
+    - ocm_weight > 0 enables Observation-Centric Momentum: penalize cost
+      when det's implied velocity direction disagrees with track's KF velocity
     """
+
+    def __init__(self, ocm_weight: float = 0.0, ocm_min_speed: float = 0.1):
+        self.ocm_weight = float(ocm_weight)
+        self.ocm_min_speed = float(ocm_min_speed)
 
     def compute(self, tracks, dets, track_indices, det_indices, stage="high") -> np.ndarray:
         num_det = len(det_indices)
@@ -77,6 +83,26 @@ class MahalanobisCBIoU(CostFunction):
                         if iou < 0.01:
                             iou_penalty = 10.0
 
-                cost_matrix[i, j] = base_cost + h_cost + iou_penalty
+                ocm_penalty = 0.0
+                if self.ocm_weight > 0.0 and stage != "tentative":
+                    kf = getattr(track.motion, 'kf', None)
+                    if kf is not None and hasattr(kf, 'kf'):
+                        state = kf.kf.x
+                        try:
+                            tx = float(state[0, 0]); vx = float(state[1, 0])
+                            ty = float(state[2, 0]); vy = float(state[3, 0])
+                        except Exception:
+                            tx = vx = ty = vy = 0.0
+                        vmag = (vx * vx + vy * vy) ** 0.5
+                        if vmag > self.ocm_min_speed:
+                            dy = dets[det_idx].y
+                            dx_obs = float(dy[0, 0]) - tx
+                            dy_obs = float(dy[1, 0]) - ty
+                            dmag = (dx_obs * dx_obs + dy_obs * dy_obs) ** 0.5
+                            if dmag > self.ocm_min_speed:
+                                cos = (vx * dx_obs + vy * dy_obs) / (vmag * dmag)
+                                ocm_penalty = self.ocm_weight * (1.0 - cos)
+
+                cost_matrix[i, j] = base_cost + h_cost + iou_penalty + ocm_penalty
 
         return cost_matrix

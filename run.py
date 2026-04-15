@@ -44,6 +44,8 @@ def cmd_track(args):
             config.high_score = args.high_score
         if args.conf_thresh is not None:
             config.conf_thresh = args.conf_thresh
+        if args.ocm_weight is not None:
+            config.ocm_weight = args.ocm_weight
     else:
         config = TrackerConfig(
             a1=args.a1 or 34.0,
@@ -268,6 +270,8 @@ def main():
     p_track.add_argument('--conf-thresh', type=float, default=None)
     p_track.add_argument('--use-seq-fps', action='store_true',
                          help='Read fps from seqinfo.ini per sequence')
+    p_track.add_argument('--ocm-weight', type=float, default=None,
+                         help='OCM (Observation-Centric Momentum) weight')
     p_track.set_defaults(func=cmd_track)
 
     # --- evaluate ---
