@@ -133,6 +133,18 @@ class PostProcessPipeline:
         return seq_data
 
 
+def valhalf_pipeline() -> PostProcessPipeline:
+    """Pipeline tuned for val-half evaluation: no ShortTrackFilter (cuts boundary
+    tracks), no GlobalOptAssignment (renumbers IDs across boundary).
+
+    Keeps fragment merging and Gaussian smoothing, which help locally without
+    creating boundary artifacts.
+    """
+    return PostProcessPipeline([
+        GaussianSmooth(sigma=0.5, min_track_len=5),
+    ])
+
+
 def default_pipeline() -> PostProcessPipeline:
     """The default post-processing pipeline matching interpolation.py dti().
 

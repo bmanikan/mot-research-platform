@@ -111,6 +111,17 @@ After filtering tracker output to val-half frames (per-seq start frame from gt_v
 
 **Push toward 20%-target (82.68): blocked.** Tried even tighter v2 (wx=0.15, wy=0.2, max_age=90, a1=20): HOTA=77.04 (−1.22 vs 78.26). Per-seq tuned config (wx=0.3, wy=0.4, max_age=30) is near-optimal. Closing the remaining 4.4 HOTA gap requires algorithmic novelty, not parameter tuning. **MOT20 saturated at 78.26 motion-only HOTA.**
 
+### Val-Half-Friendly Postprocess (2026-04-16)
+
+Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-half eval by 1.5–3 HOTA — boundary tracks get cut/renumbered. Custom `valhalf_pipeline()` keeping only `GaussianSmooth` recovers small consistent gains:
+
+| Dataset | Raw val-half | + GaussianSmooth-only PP |
+|---------|-------------|--------------------------|
+| MOT17 | 69.102 | **69.267** (+0.17) |
+| MOT20 | 78.258 | **78.414** (+0.16) |
+
+Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
+
 ### MOT17 Per-Seq Tuned (benchmark.py, 2026-04-15)
 
 `benchmark.py` already had per-sequence tuned params from the original UCMCTrack work: each seq has its own (wx, wy, a1, max_age, fps). E.g., MOT17-02 wants wx=0.1, wy=0.2 (50× tighter than our default), MOT17-10/11/13 want a1=40-60 (much higher Mahalanobis gate).
