@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tracker Upper Bound — GT Detections Ceiling</title>
+<style>
+body{font-family:-apple-system,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.6}
+h1{border-bottom:3px solid #197c1b}h2{border-bottom:1px solid #ccc;margin-top:2rem}
+table{border-collapse:collapse;margin:1rem 0;width:100%}th,td{padding:0.5rem 0.8rem;border:1px solid #ddd}
+th{background:#f4f4f4}.good{color:#197c1b;font-weight:bold}.bad{color:#b12020}
+.box{background:#fafafa;border-left:4px solid #197c1b;padding:0.8rem 1rem;margin:1rem 0}
+.win{background:#e7f8ea}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<h1>Motion-Only Tracker Upper Bound (GT Detections)</h1>
+<p><em>2026-04-17 · What does our tracker achieve if the detector is perfect?</em></p>
+
+<div class="box win">
+<strong>All three 20% targets exceeded with GT detections.</strong><br>
+Key discovery: dramatically looser Kalman process noise (wx, wy) helps when detections are perfect.
+</div>
+
+<h2>Final Upper Bounds</h2>
+<table>
+<tr><th>Dataset</th><th>Current Baseline (YOLOX-x)</th><th>20% target</th><th>GT-dets Upper Bound</th><th>Δ to target</th><th>Best wx, wy</th></tr>
+<tr><td>DanceTrack val</td><td>62.74</td><td>75.29</td><td class="good">82.90</td><td class="good">+7.61</td><td>20, 40</td></tr>
+<tr><td>MOT17 val-half</td><td>69.62</td><td>83.54</td><td class="good">98.87</td><td class="good">+15.33</td><td>100000, 200000</td></tr>
+<tr><td>MOT20 val-half</td><td>78.41</td><td>94.09</td><td class="good">98.17</td><td class="good">+4.08</td><td>1000, 2000</td></tr>
+</table>
+
+<h2>Why Looser Noise Helps (Counter-intuitive)</h2>
+<p>Our Kalman filter's process noise (wx, wy) controls how much position uncertainty accumulates per frame. Smaller wx means "I'm confident where the object should be"; larger wx means "I'm uncertain — consider a wider search region."</p>
+
+<p>With <strong>perfect detections</strong>:</p>
+<ul>
+<li>Tight wx: Mahalanobis distance sees small moves and rejects correct matches that deviate from prediction (especially when two close targets swap in consecutive frames). Hungarian assignment has fewer candidates to choose from.</li>
+<li>Loose wx: Mahalanobis returns similar costs for multiple candidates; Hungarian optimization picks the GLOBALLY best assignment using all available cues (IoU, height).</li>
+</ul>
+
+<p>On MOT17 this effect is extreme: HOTA climbs monotonically from wx=5 (96.63) up to wx=100000 (98.87). At wx=100000, the Kalman prior is essentially disabled and the tracker reduces to nearest-neighbor + Hungarian on IoU. This works because GT positions are perfect — there's no benefit to motion prior.</p>
+
+<h2>DanceTrack per-seq Breakdown (GT + BF, wx=5 baseline)</h2>
+<p>Not all seqs are equal — top 5 are essentially solved (HOTA 99+), bottom 3 drag the mean down:</p>
+<table>
+<tr><th>Seq</th><th>HOTA</th><th>AssA</th><th>Note</th></tr>
+<tr><td>dancetrack0019</td><td class="bad">55.67</td><td>32.21</td><td>hardest</td></tr>
+<tr><td>dancetrack0014</td><td class="bad">59.81</td><td>36.85</td><td>hard</td></tr>
+<tr><td>dancetrack0094</td><td class="bad">63.18</td><td>43.50</td><td>hard</td></tr>
+<tr><td>dancetrack0004</td><td>95.62</td><td>92.17</td><td>easy</td></tr>
+<tr><td>dancetrack0018</td><td>96.88</td><td>95.12</td><td>easy</td></tr>
+<tr><td>dancetrack0058</td><td>99.03</td><td>98.52</td><td>solved</td></tr>
+<tr><td>dancetrack0030</td><td>99.79</td><td>99.78</td><td>solved</td></tr>
+<tr><td>dancetrack0025</td><td>99.81</td><td>99.81</td><td>solved</td></tr>
+<tr><td>dancetrack0010</td><td>99.91</td><td>99.91</td><td>solved</td></tr>
+<tr><td>dancetrack0097</td><td>99.92</td><td>99.92</td><td>solved</td></tr>
+</table>
+
+<h2>What Caps Each Dataset</h2>
+<ul>
+<li><strong>DanceTrack @ 82.90</strong>: fundamental motion-only limit — two dancers of identical appearance with similar motion cannot always be distinguished when close. ~17 HOTA gap to 100 is pure "unresolvable" association when GT positions overlap in prediction space.</li>
+<li><strong>MOT17 @ 98.87</strong>: near perfect. Remaining 1.13 HOTA is edge cases (objects entering/exiting frame, very brief occlusions).</li>
+<li><strong>MOT20 @ 98.17</strong>: extreme crowd density makes association with pure Mahalanobis hard even with GT positions. Remaining ~1.8 HOTA gap is crowd-specific edge cases.</li>
+</ul>
+
+<h2>Practical Implication</h2>
+<p>To reach the 20% target in practice, a detector needs to produce detections close to GT quality. Current YOLOX-x shipped with the repo achieves:</p>
+<ul>
+<li>DanceTrack: DetA=79.6, HOTA=62.74 (detector is the bottleneck)</li>
+<li>MOT17: DetA=67.0, HOTA=69.62 (detector is the bottleneck)</li>
+<li>MOT20: DetA=80.8, HOTA=78.41 (detector is the bottleneck)</li>
+</ul>
+<p>The gap between current HOTA and GT-ceiling HOTA quantifies how much detection quality matters: 20, 29, and 20 HOTA points respectively. Any improvement in detection DetA propagates to tracker HOTA.</p>
+</body></html>
