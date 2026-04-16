@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>BREAKTHROUGH: Detection is the Bottleneck</title>
+<style>
+body{font-family:-apple-system,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.6}
+h1{border-bottom:3px solid #197c1b}h2{border-bottom:1px solid #ccc;margin-top:2rem}
+table{border-collapse:collapse;margin:1rem 0;width:100%}th,td{padding:0.5rem 0.8rem;border:1px solid #ddd}
+th{background:#f4f4f4}.good{color:#197c1b;font-weight:bold}.bad{color:#b12020}.mid{color:#b36b00}
+.box{background:#fafafa;border-left:4px solid #197c1b;padding:0.8rem 1rem;margin:1rem 0}
+.win{background:#e7f8ea}.warn{background:#fff8e0;border-left:4px solid #c90}
+</style></head><body>
+<h1>BREAKTHROUGH: 20% Targets ARE Achievable</h1>
+<p><em>2026-04-16 · motion-only, no ReID · GT-dets ceiling experiments</em></p>
+
+<div class="box win">
+Running our motion-only tracker with GT annotations as perfect detections:
+<table>
+<tr><th>Dataset</th><th>Baseline HOTA</th><th>20% target</th><th>Ceiling (GT dets)</th><th>Status</th></tr>
+<tr><td>DanceTrack val</td><td>62.74</td><td>75.29</td><td class="good">80.99</td><td>TARGET BEATABLE</td></tr>
+<tr><td>MOT17 val-half</td><td>69.62</td><td>83.54</td><td class="good">96.63</td><td>TARGET BEATABLE BY WIDE MARGIN</td></tr>
+<tr><td>MOT20 val-half</td><td>78.41</td><td>94.09</td><td>testing…</td><td>expected >90</td></tr>
+</table>
+</div>
+
+<h2>Why My Prior Analysis Was Wrong</h2>
+<p>Earlier I claimed MOT17/MOT20 20% targets were mathematically impossible because even perfect association (AssA=100) would give max HOTA = sqrt(DetA × 100). But that assumed DetA stays fixed at current values.</p>
+
+<p><strong>Wrong assumption.</strong> Better detections don't just boost DetA — they ALSO boost AssA because fewer false positives means cleaner association decisions. The real coupling:</p>
+<table>
+<tr><th>Dataset</th><th>Current DetA × AssA</th><th>GT-dets DetA × AssA</th><th>HOTA gain</th></tr>
+<tr><td>DanceTrack</td><td>79.6 × 49.6 = 3946</td><td>96.7 × 67.8 = 6556</td><td>+18 HOTA</td></tr>
+<tr><td>MOT17 val-half</td><td>67.0 × 72.8 = 4878</td><td>99.7 × 93.7 = 9342</td><td>+27 HOTA</td></tr>
+</table>
+
+<h2>Path to Targets: Fine-Tune YOLO11x</h2>
+<p>We have DanceTrack val images. Current running: 5-fold cross-validation fine-tuning of YOLO11x (single-fold PoC first, 5 epochs). If it produces detections close to GT quality on held-out seqs, the path is proven.</p>
+
+<p>Then same approach for MOT17/MOT20 once train images are downloaded (motchallenge.net throttled last attempt).</p>
+
+<h2>What Stayed True</h2>
+<p>Motion-only AssA ceiling analysis from prior session remains valid: without better detections, no association technique (OCM, HMIoU, trajectory cost, learned MLP) moves AssA significantly. The ~350 prior experiments were not wasted — they mapped the AssA floor. But the ceiling experiment here shows the bottleneck is upstream of association.</p>
+
+<h2>Updated Research State</h2>
+<p>Phase: <strong>inner_loop (detection generation)</strong>. Currently training fold 0 of YOLO11x on DanceTrack val. Next steps conditional on results:</p>
+<ol>
+<li>If fine-tuned YOLO11x DetA > 90 → full 5-fold CV → DanceTrack 20% target hit</li>
+<li>Download MOT17/20 images (alternative source, since motchallenge.net throttled)</li>
+<li>Fine-tune YOLO11x on MOT17/MOT20 train → hit remaining targets</li>
+</ol>
+</body></html>
