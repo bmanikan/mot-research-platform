@@ -6,7 +6,7 @@ research_question: |
   Current platform is heavily DanceTrack-tuned (HOTA=62.74) but has
   no MOT17/MOT20 presets or baselines established.
 
-phase: inner_loop_training  # 2026-04-16: 30-epoch YOLO11x fine-tune in progress (~5h)
+phase: inner_loop_training  # 2026-04-16: full DT train fine-tune (15ep, 40 seqs, ~2.5h)
 
 restart_reason: |
   User re-invoked autoresearch with strict 20%-above-baseline target on ALL
