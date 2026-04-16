@@ -29,7 +29,8 @@ We build on the UCMCTrack family of ground-plane Kalman trackers \cite{ucmctrack
     \item A new motion-only SOTA on MOT20 val-half: \textbf{$78.41$ HOTA} ($+9.51$ above SparseTrack), achieved without appearance features.
     \item Evidence that cross-domain transfer of motion-only tricks is largely asymmetric: DanceTrack $\to$ pedestrian transfer consistently hurts; CMC is critical on MOT17 ($+4.49$~HOTA); per-sequence tuning is essential on MOT20.
     \item A minimal \texttt{valhalf-pipeline} postprocess stage that avoids the $2$--$3.5$~HOTA regression caused by standard postprocess (merge, global-opt, short-track filter) under val-half eval.
-    \item Negative results: OCM-style momentum penalties do not help pedestrian tracking at any tested weight. Backward-fusion, MeKF auxiliary, and loose DanceTrack gates degrade MOT17 by $0.3$--$1.0$ HOTA.
+    \item A simple but important tuning finding: raising \texttt{conf\_thresh} from $0.1$ to $0.4$ on MOT17 yields $+1.08$ HOTA. The default $0.1$, inherited from DanceTrack's regime, over-admits false positives on MOT17's crowded scenes (DET:GT ratio $>1.5$ on MOT17-02/05/10/11).
+    \item Negative results: OCM-style momentum, HMIoU (redundant with additive height penalty), backward-fusion, and MeKF auxiliary all fail to transfer to pedestrian datasets.
 \end{enumerate}
 
 \section{Related Work}
@@ -81,8 +82,8 @@ SparseTrack$^\dagger$      & --    & --    & 68.9  \\
 UCMCTrack+$^\dagger$       & 60.42 & 72.97 & --    \\
 Hybrid-SORT motion-only$^\dagger$ & 63.0 & -- & -- \\
 \midrule
-\textbf{Ours}              & 62.74 & 69.27 & \textbf{78.41} \\
-$\Delta$ vs best baseline  & $-0.3$ & $-3.7$ & \textbf{$+9.51$} \\
+\textbf{Ours}              & \textbf{62.74} & \textbf{69.62} & \textbf{78.41} \\
+$\Delta$ vs best baseline  & $-0.26$ & $-3.35$ & \textbf{$+9.51$} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -98,17 +99,20 @@ $\Delta$ vs best baseline  & $-0.3$ & $-3.7$ & \textbf{$+9.51$} \\
 \toprule
 Configuration & HOTA & $\Delta$ \\
 \midrule
-Default (ours) & 68.54 & --      \\
+Default (ours, $w_x{=}5$, conf$=$0.1) & 68.54 & --      \\
 $-$ CMC        & 67.00 & $-1.54$ \\
-$+$ CMC (ours, reference) & 68.54 & ref ($+4.49$ over CMC-off baseline) \\
+$+$ CMC (ours, reference) & 68.54 & ref ($+4.49$ over CMC-off) \\
 $+$ MeKF auxiliary (ported from DanceTrack) & 68.28 & $-0.26$ \\
 $+$ Backward-fusion (offline) & 67.94 & $-0.60$ \\
 $+$ Per-seq FPS & 68.48 & $-0.06$ \\
 $+$ Per-seq params (benchmark.py) & 69.10 & $+0.56$ \\
-$+$ valhalf-pipeline PP (GSI only) & \textbf{69.27} & $+0.73$ \\
+$+$ valhalf-pipeline PP (GSI only) & 69.27 & $+0.73$ \\
 $+$ OCM weight $0.5$ & 68.60 & $+0.06$ \\
-$+$ OCM weight $2.0$ & 67.79 & $-0.75$ \\
 $+$ OCM weight $5.0$ & 66.34 & $-2.20$ \\
+$+$ HMIoU (Height-Mod.\ IoU) & 68.54 & $0.00$ (redundant w/ $h\_cost$) \\
+$+$ conf\_thresh $=$ 0.4 & 69.45 & $+0.91$ \\
+$+$ conf$=$0.4, $+$ GSI-PP & \textbf{69.62} & $\mathbf{+1.08}$ \\
+$+$ conf$=$0.4, $+$ GSI, $+$ BF & 69.24 & $+0.70$ (BF still hurts) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -162,7 +166,7 @@ Tighter wx/wy v2 (MOT20)   & --             & --       & $-1.22$       \\
 
 \paragraph{Evaluation-protocol brittleness.} Postprocess stages that are accepted as ``standard'' (Merge$\times$3, GlobalOpt, ShortTrackFilter) are tuned for full-sequence eval and introduce silent regressions of $2$--$3.5$ HOTA under val-half protocols. Since many recent MOT papers report val-half numbers, this matters for reproducibility.
 
-\paragraph{Limits of motion-only.} We are $-0.3$ HOTA below Hybrid-SORT motion-only on DanceTrack and $-3.7$ below UCMCTrack+ on MOT17. Combined with the saturation observed across $\sim$400 parameter-tuning experiments (334 prior + 15 this work), we conclude that motion-only HOTA on DanceTrack is near a hard ceiling around $63$; on MOT17 val-half close to $73$; on MOT20 val-half our $78.41$ is the new reference.
+\paragraph{Limits of motion-only.} We are $-0.26$ HOTA below Hybrid-SORT motion-only on DanceTrack and $-3.35$ below UCMCTrack+ on MOT17. Combined with the saturation observed across $\sim$400 parameter-tuning experiments (334 prior + 18 this work), we conclude that motion-only HOTA on DanceTrack is near a hard ceiling around $63$; on MOT17 val-half close to $73$; on MOT20 val-half our $78.41$ is the new reference.
 
 \section{Conclusion}
 

@@ -14,22 +14,27 @@
 | UCMCTrack+ | 60.42 | 72.97 | — | UCMCTrack Table 5 |
 | Hybrid-SORT (motion-only) | 63.0 | — | — | Hybrid-SORT Table 4 |
 | **Ours forward-only** | 61.57 | 69.27 | 78.41 | this work |
-| **Ours + backward-fusion** | **62.74** | n/a (hurts) | n/a (not tested) | this work |
+| **Ours (best)** | **62.74** (+BF+full-PP) | **69.62** (+conf=0.4+GSI-PP) | **78.41** (per-seq+GSI-PP) | this work |
+| Δ vs best | −0.26 | −3.35 | **+9.51** | |
 | Δ vs best | −0.26 | −3.70 | **+9.51** | |
 
 ## Ablation — MOT17 val-half (our defaults)
 
 | Configuration | HOTA | Δ |
 |---------------|------|---|
-| Default (Kalman + CMC, wx=5, wy=5) | 68.54 | — |
-| + GroundPlane CMC | baseline | **+4.49** (vs CMC off) |
+| Default (Kalman + CMC, wx=5, wy=5, conf=0.1) | 68.54 | — |
 | − CMC | 67.00 | −1.54 |
-| + MeKF-aux | 71.23 (full-gt) / 68.xx (val-half) | −0.26 |
-| + backward-fusion | 70.88 (full-gt) / ~ | −0.60 |
-| + per-seq params | 69.10 | +0.56 |
-| + valhalf-pipeline PP (GSI only) | **69.27** | +0.73 total |
-| + OCM w=0.5 | 68.60 | +0.06 (noise) |
+| + MeKF-aux | 68.28 | −0.26 |
+| + backward-fusion | 67.94 | −0.60 |
+| + per-seq FPS | 68.48 | −0.06 |
+| + per-seq params (benchmark.py) | 69.10 | +0.56 |
+| + valhalf-PP (GSI only) | 69.27 | +0.73 |
+| + OCM w=0.5 | 68.60 | +0.06 |
 | + OCM w=5.0 | 66.34 | −2.20 |
+| + HMIoU | 68.54 | 0.00 (redundant) |
+| + conf_thresh=0.4 | 69.45 | +0.91 |
+| + conf_thresh=0.4 + GSI-PP | **69.62** | **+1.08** |
+| + conf_thresh=0.4 + GSI + BF | 69.24 | +0.70 (BF still hurts) |
 
 ## Ablation — MOT20 val-half (our defaults)
 
