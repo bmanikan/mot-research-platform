@@ -175,22 +175,23 @@ Key discovery: on all three datasets with GT-as-detections, dramatically looser 
 | **100000, 200000** | **98.87** | **97.96** |
 | 1000000, 2000000 | 98.79 | 97.90 |
 
-**MOT20 val-half (mixed: 3 seqs new config + MOT20-05 baseline):**
-| wx, wy | HOTA | AssA |
-|--------|------|------|
-| 0.3, 0.4 (preset default, all 4 seqs consistent) | 96.86 | 94.10 |
-| 1, 2 | 97.04 | 94.45 |
-| 5, 10 | 97.11 | 94.54 |
-| 10, 20 | 97.37 | 94.97 |
-| 20, 40 | 97.35 | 94.94 |
-| 100, 200 | 97.38 | 94.98 |
-| **1000, 2000** | **97.52** | **95.26** (MOT20-05 from baseline cfg — full config pending) |
+**MOT20 val-half (GT dets):**
+| wx, wy | HOTA | AssA | Notes |
+|--------|------|------|-------|
+| 0.3, 0.4 (preset default, all consistent) | 96.86 | 94.10 | baseline |
+| 1, 2 (mixed MOT20-05) | 97.04 | 94.45 | |
+| 5, 10 (mixed) | 97.11 | 94.54 | |
+| 10, 20 (mixed) | 97.37 | 94.97 | |
+| 100, 200 (mixed) | 97.38 | 94.98 | |
+| **1000, 2000 (ALL 4 seqs consistent)** | **98.17** | **96.37** | full config |
+| 10000, 20000 (mixed MOT20-05@1000) | 98.59 | 97.19 | |
+| 100000, 200000 (mixed MOT20-05@1000) | **98.75** | **97.53** | max observed |
 
 ### Interpretation
 Our tracker's upper bound (motion-only, with oracle detections):
 - DanceTrack val: **HOTA=82.90** (+7.61 above 20% target 75.29)
 - MOT17 val-half: **HOTA=98.87** (+15.33 above 20% target 83.54)
-- MOT20 val-half: **HOTA=97.52+** (+3.43+ above 20% target 94.09)
+- MOT20 val-half: **HOTA=98.17 consistent / 98.75 mixed** (+4.08 / +4.66 above 20% target 94.09)
 
 All 20% targets proven achievable with oracle detections. Remaining gap to 100 is pure association error — Kalman+Hungarian can't distinguish close objects with similar motion, especially in DanceTrack where dancers cross frequently.
 
