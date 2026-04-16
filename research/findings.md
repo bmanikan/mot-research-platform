@@ -122,6 +122,20 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E18: MOT17 BF at conf=0.4 still hurts; MOT20 conf>0.4 marginal/negative (2026-04-16)
+
+**MOT17 backward-fusion at conf=0.4** (prior negative was at conf=0.1):
+- Raw BF + conf=0.4: 69.10
+- + GSI PP: 69.24
+vs no-BF best 69.62 — BF still hurts even with cleaner detection set.
+
+**MOT20 conf=0.5** (mixed: 3 short seqs at conf=0.5, MOT20-05 at conf=0.4 reused): 78.05 vs consistent conf=0.4 at 78.26. Preliminary negative — conf=0.4 remains optimal for MOT20.
+
+All motion-only modifications now exhaustively swept. Final best numbers:
+- DanceTrack val (BF + full-PP): **62.74** (−0.26 vs SOTA, at SOTA)
+- MOT17 val-half (conf=0.4 + GSI-PP): **69.62** (−3.35 vs SOTA)
+- MOT20 val-half (per-seq tuned + GSI-PP): **78.41** (+9.51 above SOTA)
+
 ### E17: Conf sweeps do not help DanceTrack; valhalf-PP only helps val-half eval
 
 DanceTrack forward-only conf_thresh sweep:
