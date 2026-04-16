@@ -6,20 +6,28 @@ research_question: |
   Current platform is heavily DanceTrack-tuned (HOTA=62.74) but has
   no MOT17/MOT20 presets or baselines established.
 
-phase: concluded  # 2026-04-16: research + paper draft complete; ticks now idle
+phase: inner_loop  # 2026-04-16: RESTARTED — user demands 20% above baseline on all 3 datasets
 
-terminal_status: |
-  Research phase: CONCLUDED.
-  Paper draft: paper/main.tex (NeurIPS template), paper/references.bib.
-  Test-set artifacts: output/{mot17,mot20}_test/*.zip (ready for portal upload).
+restart_reason: |
+  User re-invoked autoresearch with strict 20%-above-baseline target on ALL
+  three datasets, motion-only. Prior session concluded at saturation for
+  parameter tuning. New paradigm: better detections (YOLO11x) + learned
+  association. RTX 4090 available.
 
-  Outstanding user actions (not loop-actionable):
-    1. Verify references.bib entries via Semantic Scholar (requires API key;
-       automated attempt HTTP 429-rate-limited 2026-04-16)
-    2. Install latex + compile paper/main.tex
-    3. Submit test zips to motchallenge.net
+new_targets_20pct_above_baseline:
+  DanceTrack: 75.29   # from 62.74 baseline
+  MOT17: 83.54        # from 69.62 baseline
+  MOT20: 94.09        # from 78.41 baseline
 
-  Nothing productive for /loop ticks to do. Cron can be safely stopped.
+paradigm_shift_hypotheses:
+  H10: Better detections (YOLO11x/RT-DETR) boost DetA → HOTA jumps
+       DanceTrack images available; MOT17/MOT20 images not present locally.
+       Prediction: YOLO11x on DanceTrack gives DetA >85 (from 79), lifting HOTA >65
+  H11: Learned lightweight association MLP trained on successful/failed track-det pairs
+       Doesn't use appearance features — uses motion, geometry, confidence only
+       Prediction: +2-5 AssA on all datasets
+  H12: Download MOT17/20 images and generate fresh YOLO11x detections for those too
+       Prediction: biggest lever for MOT17/20 20% targets
 
 phase_previous: bootstrap
 
