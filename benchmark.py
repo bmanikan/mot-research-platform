@@ -56,7 +56,7 @@ DATASET_CONFIGS = {
         "seq_params": MOT17_SEQ_PARAMS,
         "default_params": {
             "a1": 10.0, "a2": 10.0, "wx": 0.5, "wy": 0.5,
-            "vmax": 0.5, "max_age": 30, "high_score": 0.6, "conf_thresh": 0.5,
+            "vmax": 0.5, "max_age": 30, "high_score": 0.6, "conf_thresh": 0.4,
             "cmc": True,
         },
     },

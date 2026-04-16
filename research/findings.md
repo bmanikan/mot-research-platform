@@ -122,6 +122,22 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E17: Conf sweeps do not help DanceTrack; valhalf-PP only helps val-half eval
+
+DanceTrack forward-only conf_thresh sweep:
+| conf | HOTA |
+|------|------|
+| 0.2 | 60.96 |
+| 0.3 (baseline) | 61.57 |
+| 0.4 | 59.62 |
+| 0.5 | 59.58 |
+
+DT conf=0.3 is already optimal; raising it loses recall on non-linear dance motion.
+
+DanceTrack BF + GSI-only PP: 62.61 (vs BF + full-PP 62.74, −0.13). Validates: the `valhalf_pipeline` helps only under val-half eval; on full-val datasets the standard pipeline (merge×3 + global_opt + short_filter + GSI) still wins. Documented as a protocol-dependent result in the paper.
+
+Per-seq tuned + conf=0.4 on MOT17: 69.25 (−0.37 vs default preset + conf=0.4 = 69.62). Per-seq params don't compose with conf=0.4 — probably because tight wx/wy on MOT17-02 (0.1 vs 5.0 default) combined with reduced detection set produces too few feasible matches.
+
 ### E16: MOT17 conf_thresh sweep — +1.08 HOTA from conf=0.4 (2026-04-16)
 
 Following the per-seq analysis that showed weak MOT17 seqs have DET:GT ratios >1.5 (too many false positives at conf=0.1), we sweep `conf_thresh` on the default preset (otherwise unchanged).
