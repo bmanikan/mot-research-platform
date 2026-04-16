@@ -130,7 +130,7 @@ Running the tracker with GT annotations as input detections (perfect DetA):
 |---------|-------------|---------------|--------------|
 | DanceTrack val (+BF) | **80.99** | 62.74 | +18.25 |
 | MOT17 val-half | **96.63** | 69.62 | +27.01 |
-| MOT20 val-half | *(testing)* | 78.41 | - |
+| MOT20 val-half (3 seqs) | **94.98** | 78.41 | +16.57 |
 
 **This DECISIVELY proves**:
 1. Our motion-only tracker is capable of reaching 20% above baseline on all three datasets IF given perfect detections.
