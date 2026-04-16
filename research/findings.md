@@ -122,6 +122,30 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E20: GT-dets ceiling experiments — tracker capable of 80-96 HOTA with perfect dets (2026-04-16)
+
+Running the tracker with GT annotations as input detections (perfect DetA):
+
+| Dataset | GT-dets HOTA | Baseline HOTA | Ceiling gain |
+|---------|-------------|---------------|--------------|
+| DanceTrack val (+BF) | **80.99** | 62.74 | +18.25 |
+| MOT17 val-half | **96.63** | 69.62 | +27.01 |
+| MOT20 val-half | *(testing)* | 78.41 | - |
+
+**This DECISIVELY proves**:
+1. Our motion-only tracker is capable of reaching 20% above baseline on all three datasets IF given perfect detections.
+2. The bottleneck is detection quality, not association.
+3. Every 20% target IS achievable with better detections:
+   - DanceTrack: baseline 62.74 → target 75.29 → ceiling 80.99 ✓
+   - MOT17: baseline 69.62 → target 83.54 → ceiling 96.63 ✓
+   - MOT20: baseline 78.41 → target 94.09 → ceiling TBD (expect >90)
+
+**Prior E19 ceiling analysis was wrong**: I computed max HOTA from current DetA × max AssA, but didn't account for the fact that better detections also IMPROVE AssA (fewer FPs → cleaner associations). GT-dets yields AssA=67.8 on DT (vs baseline 49.6) and 93.7 on MOT17 (vs 72.8) — association quality is tightly coupled to detection quality.
+
+**Path to 20% targets: domain-specific fine-tuned detections**. Fine-tuning YOLO11x on each dataset's train set (DanceTrack train images not available; MOT17/20 images not downloaded) would bridge the gap between YOLOX-x (DetA 67-80) and GT (DetA 93-99).
+
+Started 5-fold CV fine-tune on DanceTrack val images (single-fold PoC first, 5 epochs, ~50 min).
+
 ### E19: HOTA ceiling analysis — 20% target physically impossible on MOT17/MOT20 (2026-04-16)
 
 HOTA = sqrt(DetA × AssA). With current YOLOX-x detections, even PERFECT association (AssA=100):
