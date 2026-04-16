@@ -146,6 +146,24 @@ Running the tracker with GT annotations as input detections (perfect DetA):
 
 Started 5-fold CV fine-tune on DanceTrack val images (single-fold PoC first, 5 epochs, ~50 min).
 
+### E22: Full-DT-train YOLO11x fine-tune insufficient (2026-04-16)
+
+Even with FULL 40-seq DanceTrack train set (6.6GB from HuggingFace `noahcao/dancetrack`), 15 epochs, batch=8 imgsz=640, reaching val mAP50-95=0.69:
+
+| Config | HOTA | vs YOLOX-x baseline |
+|--------|------|---------------------|
+| YOLOX-x + BF (baseline) | **62.74** | — |
+| GT dets + BF (ceiling) | 80.99 | +18.25 |
+| YOLO11x-ft@640 + BF | 49.51 | −13.23 |
+| YOLO11x-ft@640 + forward-only | 50.29 | — |
+| YOLO11x-ft@640 + BF conf=0.2 | 49.55 | — |
+| YOLO11x-ft@1280 inference + BF | 44.59 | worse (more FP) |
+| NMS-fused YOLOX + YOLO11x-ft + BF | 53.56 | −9.18 |
+
+**Conclusion**: YOLOX-x checkpoint (trained by ByteTrack/UCMCTrack authors with proprietary hyperparameters, mosaic augmentation, multi-scale training) is significantly stronger than YOLO11x fine-tuned with ultralytics defaults. Bridging to YOLOX-x quality requires engineering effort (30+ epochs × multiple imgsz × mosaic + cutmix + mixup) beyond a single-session autoresearch loop.
+
+**Practical recommendation to hit 20% target**: user should provide access to ByteTrack-style trained detector checkpoint (publicly released on their GitHub) or allocate dedicated multi-day training infrastructure.
+
 ### E21: 5-epoch YOLO11x fine-tune — insufficient training (2026-04-16)
 
 | Config | HOTA | DetA | AssA |
