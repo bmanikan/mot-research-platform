@@ -10,8 +10,8 @@ DATASET = "dataset/dancetrack/val"
 OUT_DETS = "det_results/dancetrack_yolo11x_ft"
 WORK_DIR = "/tmp/yolo_cv"
 BASE_MODEL = "yolo11x.pt"
-EPOCHS = 30
-IMGSZ = 1280
+EPOCHS = 5
+IMGSZ = 640
 BATCH = 8
 PERSON_CLASS = 0
 CONF_THRESH = 0.01
@@ -135,7 +135,8 @@ def main():
 
     from ultralytics import YOLO
 
-    for fold_idx, val_indices in enumerate(folds):
+    # Only run first fold for proof of concept (full 5 folds is ~12h)
+    for fold_idx, val_indices in enumerate(folds[:1]):
         train_indices = [i for i in range(len(seqs)) if i not in val_indices]
         train_seqs = [seqs[i] for i in train_indices]
         val_seqs = [seqs[i] for i in val_indices]
