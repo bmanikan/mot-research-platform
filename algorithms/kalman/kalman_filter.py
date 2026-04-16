@@ -50,7 +50,7 @@ class KalmanTracker(object):
         # Normalized innovation squared
         try:
             SI = np.linalg.inv(S)
-            nis = float(np.dot(innov.T, np.dot(SI, innov)))
+            nis = float(np.squeeze(np.dot(innov.T, np.dot(SI, innov))))
         except np.linalg.LinAlgError:
             nis = 0.0
         # Adapt Q: if innovation is large, increase process noise
