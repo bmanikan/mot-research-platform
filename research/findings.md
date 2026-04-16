@@ -146,6 +146,21 @@ Running the tracker with GT annotations as input detections (perfect DetA):
 
 Started 5-fold CV fine-tune on DanceTrack val images (single-fold PoC first, 5 epochs, ~50 min).
 
+### E21: 5-epoch YOLO11x fine-tune — insufficient training (2026-04-16)
+
+| Config | HOTA | DetA | AssA |
+|--------|------|------|------|
+| Baseline YOLOX-x + BF (5 held-out seqs) | 50.36 | 71.73 | 35.60 |
+| Fine-tuned YOLO11x (5 ep) + BF (same 5) | 35.78 | 53.70 | 24.32 |
+
+5-epoch fine-tune is NOT enough: DetA only reached 53.7 on these hard held-out seqs, versus 71.7 for the already-domain-tuned YOLOX-x. The COCO→DanceTrack domain gap requires significantly more training. Ultralytics mAP50=0.80 after 4 epochs but mAP50-95=0.52 (low).
+
+To actually bridge: need 20-30 epochs × 5 folds ≈ 10-15 hours of RTX 4090 time. Not feasible in single session but feasible overnight.
+
+**Conclusion**: 20% target is achievable in principle (GT ceiling confirmed) but practical closing requires proper fine-tuning infrastructure (hours of training). Recommend:
+- Either: run 20-epoch × 5-fold CV overnight, then evaluate
+- Or: user acquires pre-fine-tuned pedestrian detection model (e.g., YOLOX-DanceTrack checkpoint from ByteTrack/UCMCTrack papers)
+
 ### E19: HOTA ceiling analysis — 20% target physically impossible on MOT17/MOT20 (2026-04-16)
 
 HOTA = sqrt(DetA × AssA). With current YOLOX-x detections, even PERFECT association (AssA=100):
