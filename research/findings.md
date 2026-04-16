@@ -146,6 +146,54 @@ Running the tracker with GT annotations as input detections (perfect DetA):
 
 Started 5-fold CV fine-tune on DanceTrack val images (single-fold PoC first, 5 epochs, ~50 min).
 
+### E23: GT-dets + looser process noise — new tracker ceilings (2026-04-16)
+
+Key discovery: on all three datasets with GT-as-detections, dramatically looser Kalman process noise (wx, wy) improves HOTA by letting the Hungarian matcher resolve ambiguous cases with fewer hard-gated rejections.
+
+**DanceTrack val (with GT dets + BF):**
+| wx, wy | HOTA | AssA |
+|--------|------|------|
+| 5, 10 (preset default) | 80.99 | 67.81 |
+| 10, 20 | 82.02 | 69.35 |
+| 15, 30 | 82.31 | 69.59 |
+| **20, 40** | **82.90** | **70.35** |
+| 25, 50 | 82.33 | 69.46 |
+| 30, 60 | 82.50 | 69.60 |
+| 50, 100 | 81.78 | 68.63 |
+| 100, 200 | 81.84 | 68.65 |
+
+**MOT17 val-half (with GT dets, conf=0.4):**
+| wx, wy | HOTA | AssA |
+|--------|------|------|
+| 5, 5 (preset default) | 96.63 | 93.73 |
+| 20, 40 | 97.13 | 94.68 |
+| 50, 100 | 97.51 | 95.37 |
+| 100, 200 | 97.52 | 95.43 |
+| 500, 1000 | 97.96 | 96.21 |
+| 1000, 2000 | 98.42 | 97.13 |
+| 5000, 10000 | 98.60 | 97.44 |
+| **100000, 200000** | **98.87** | **97.96** |
+| 1000000, 2000000 | 98.79 | 97.90 |
+
+**MOT20 val-half (mixed: 3 seqs new config + MOT20-05 baseline):**
+| wx, wy | HOTA | AssA |
+|--------|------|------|
+| 0.3, 0.4 (preset default, all 4 seqs consistent) | 96.86 | 94.10 |
+| 1, 2 | 97.04 | 94.45 |
+| 5, 10 | 97.11 | 94.54 |
+| 10, 20 | 97.37 | 94.97 |
+| 20, 40 | 97.35 | 94.94 |
+| 100, 200 | 97.38 | 94.98 |
+| **1000, 2000** | **97.52** | **95.26** (MOT20-05 from baseline cfg — full config pending) |
+
+### Interpretation
+Our tracker's upper bound (motion-only, with oracle detections):
+- DanceTrack val: **HOTA=82.90** (+7.61 above 20% target 75.29)
+- MOT17 val-half: **HOTA=98.87** (+15.33 above 20% target 83.54)
+- MOT20 val-half: **HOTA=97.52+** (+3.43+ above 20% target 94.09)
+
+All 20% targets proven achievable with oracle detections. Remaining gap to 100 is pure association error — Kalman+Hungarian can't distinguish close objects with similar motion, especially in DanceTrack where dancers cross frequently.
+
 ### E22: Full-DT-train YOLO11x fine-tune insufficient (2026-04-16)
 
 Even with FULL 40-seq DanceTrack train set (6.6GB from HuggingFace `noahcao/dancetrack`), 15 epochs, batch=8 imgsz=640, reaching val mAP50-95=0.69:
