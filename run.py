@@ -48,6 +48,8 @@ def cmd_track(args):
             config.ocm_weight = args.ocm_weight
         if args.hmiou:
             config.hmiou = True
+        if args.traj_weight is not None:
+            config.traj_weight = args.traj_weight
     else:
         config = TrackerConfig(
             a1=args.a1 or 34.0,
@@ -276,6 +278,8 @@ def main():
                          help='OCM (Observation-Centric Momentum) weight')
     p_track.add_argument('--hmiou', action='store_true',
                          help='Use Height-Modulated IoU (Hybrid-SORT style)')
+    p_track.add_argument('--traj-weight', type=float, default=None,
+                         help='Trajectory consistency cost weight')
     p_track.set_defaults(func=cmd_track)
 
     # --- evaluate ---

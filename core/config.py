@@ -15,6 +15,7 @@ class TrackerConfig:
     cost_function: str = "mahalanobis_cbiou"
     ocm_weight: float = 0.0
     hmiou: bool = False
+    traj_weight: float = 0.0
     assignment: str = "lapjv"
     association_strategy: str = "two_stage"
     lifecycle: str = "default"
@@ -183,7 +184,8 @@ def build_tracker(config: TrackerConfig, detector=None):
 
     # 2. Cost function
     if config.cost_function == "mahalanobis_cbiou":
-        cost_fn = MahalanobisCBIoU(ocm_weight=config.ocm_weight, hmiou=config.hmiou)
+        cost_fn = MahalanobisCBIoU(ocm_weight=config.ocm_weight, hmiou=config.hmiou,
+                                    traj_weight=config.traj_weight)
     elif config.cost_function == "moiou":
         from algorithms.memosort.cost import MoIoUCost
         cost_fn = MoIoUCost()

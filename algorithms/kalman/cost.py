@@ -24,10 +24,11 @@ class MahalanobisCBIoU(CostFunction):
     """
 
     def __init__(self, ocm_weight: float = 0.0, ocm_min_speed: float = 0.1,
-                 hmiou: bool = False):
+                 hmiou: bool = False, traj_weight: float = 0.0):
         self.ocm_weight = float(ocm_weight)
         self.ocm_min_speed = float(ocm_min_speed)
-        self.hmiou = bool(hmiou)  # Height-Modulated IoU (Hybrid-SORT)
+        self.hmiou = bool(hmiou)
+        self.traj_weight = float(traj_weight)
 
     def compute(self, tracks, dets, track_indices, det_indices, stage="high") -> np.ndarray:
         num_det = len(det_indices)
@@ -109,6 +110,24 @@ class MahalanobisCBIoU(CostFunction):
                                 cos = (vx * dx_obs + vy * dy_obs) / (vmag * dmag)
                                 ocm_penalty = self.ocm_weight * (1.0 - cos)
 
-                cost_matrix[i, j] = base_cost + h_cost + iou_penalty + ocm_penalty
+                traj_penalty = 0.0
+                if self.traj_weight > 0.0 and len(track.obs_history) >= 3:
+                    hist = track.obs_history
+                    n = len(hist)
+                    xs = [h[0] for h in hist]
+                    ys = [h[1] for h in hist]
+                    vx = (xs[-1] - xs[-min(n, 3)]) / max(min(n, 3) - 1, 1)
+                    vy = (ys[-1] - ys[-min(n, 3)]) / max(min(n, 3) - 1, 1)
+                    pred_x = xs[-1] + vx
+                    pred_y = ys[-1] + vy
+                    try:
+                        det_x = float(dets[det_idx].y[0, 0])
+                        det_y = float(dets[det_idx].y[1, 0])
+                        err = ((pred_x - det_x)**2 + (pred_y - det_y)**2) ** 0.5
+                        traj_penalty = self.traj_weight * err
+                    except Exception:
+                        pass
+
+                cost_matrix[i, j] = base_cost + h_cost + iou_penalty + ocm_penalty + traj_penalty
 
         return cost_matrix

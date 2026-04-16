@@ -34,6 +34,7 @@ class Track:
         self.w = w
         self.h = h
         self.last_bb = None
+        self.obs_history = []  # list of (x_gp, y_gp) ground-plane observations
 
     # --- Delegation to motion model ---
 
@@ -42,6 +43,12 @@ class Track:
 
     def update(self, y, R):
         self.motion.update(y, R)
+        try:
+            self.obs_history.append((float(y[0, 0]), float(y[1, 0])))
+            if len(self.obs_history) > 10:
+                self.obs_history = self.obs_history[-10:]
+        except Exception:
+            pass
 
     def distance(self, y, R):
         return self.motion.distance(y, R)
