@@ -122,6 +122,22 @@ Default postprocess (Merge×3 + GlobalOpt + ShortTrackFilter + GSI) hurts val-ha
 
 Validates: MergeFragments and GlobalOptAssignment are useful for full-train eval but harmful when half the timeline is hidden. ShortTrackFilter cuts boundary-spanning tracks. **GSI box-smoothing is the only globally-safe postprocess stage for val-half eval.**
 
+### E19: HOTA ceiling analysis — 20% target physically impossible on MOT17/MOT20 (2026-04-16)
+
+HOTA = sqrt(DetA × AssA). With current YOLOX-x detections, even PERFECT association (AssA=100):
+
+| Dataset | DetA | Max HOTA (AssA=100) | 20% target | Achievable? |
+|---------|------|---------------------|------------|-------------|
+| DanceTrack | 79.61 | 89.2 | 75.29 | YES (need AssA ≥ 71.2) |
+| MOT17 val-half | 67.02 | **81.9** | 83.54 | **NO** |
+| MOT20 val-half | 80.83 | **89.9** | 94.09 | **NO** |
+
+**MOT17 and MOT20 20%-targets are mathematically unreachable without better detections.** The detection quality (DetA) caps HOTA regardless of association quality. To hit these targets:
+- MOT17: needs DetA ≥ 69.8 (current 67.02, deficit -2.8) → requires better detector
+- MOT20: needs DetA ≥ 88.5 (current 80.83, deficit -7.7) → requires significantly better detector
+
+Only DanceTrack has enough DetA headroom (79.61). Target needs AssA from 49.6 → 71.2 (+43% relative). YOLO11x COCO-pretrained REGRESSED DanceTrack to 49.11 HOTA (dancers ≠ COCO pedestrians). Fine-tuning YOLO11x on DanceTrack train images (not available locally) is required.
+
 ### E18: MOT17 BF at conf=0.4 still hurts; MOT20 conf>0.4 marginal/negative (2026-04-16)
 
 **MOT17 backward-fusion at conf=0.4** (prior negative was at conf=0.1):
