@@ -134,6 +134,7 @@ docs/api
 *.pkl
 *.npy
 *.pth
+*.pt
 *.onnx
 *.engine
 events.out.tfevents*
@@ -148,6 +149,11 @@ kitti_test/
 
 # IDE
 .vs
+.claude/
+
+# Temporary research artifacts
+research/to_human/
+/tmp/
 
 record/
 output/
